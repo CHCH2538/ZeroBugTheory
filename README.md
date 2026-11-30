@@ -6,7 +6,7 @@ Production URL: https://zerobugtheory.vercel.app
 ## Status
 - Built: chat page with suggestion cards (police report for theft, lost ID card, online fraud), `POST /api/pipeline` (streams each step), visible step trace, checklist card with sources, next service, nearest offices with navigate link, add to calendar (Google Calendar link), send to LINE, text size control (A-, A, A+), emergency panel (191, 1669), fallback menu of all six services.
 - Cut on 30 November: speech input (A1) and read aloud (A2), with the `/api/transcribe` route. Typing, the suggestion cards and the screen reader path remain. Who this affects is recorded in `design/DESIGN.md`.
-- Kept from the cut order: calendar (F7), next service (F4) and D3.
+- Kept from the cut order: calendar (F7) and next service (F4).
 
 ## How it works
 
