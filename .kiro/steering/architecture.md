@@ -12,7 +12,8 @@ Next.js 16 App Router, TypeScript, one page, one server route. Before creating a
 src/
   app/                        Routing only. No business logic here.
     layout.tsx  page.tsx  globals.css
-    api/pipeline/route.ts     The one server route. POST.
+    api/pipeline/route.ts     The pipeline route. POST.
+    api/transcribe/route.ts   Speech to text for the voice button. POST, multipart audio, returns { text, ms }.
   components/                 React components. One component per file.
     pipeline/                 input-form.tsx, step-trace.tsx, step-row.tsx, result-panel.tsx
   lib/                        Everything that is not UI.
@@ -54,7 +55,7 @@ lib/pipeline        ->  lib/ai, lib/db, lib/env, lib/shared
 
 - Components are Server Components by default. Add `"use client"` only to a component that needs state, an event handler or a browser API, and put it as low in the tree as possible. `page.tsx` stays a Server Component.
 - Every file in `lib/ai`, `lib/db`, `lib/pipeline` and `lib/env.ts` starts with `import "server-only";`. The build then fails if browser code imports it.
-- The browser talks to the server through `POST /api/pipeline` and nothing else. No Server Actions for the pipeline, because the route can stream each step as it finishes.
+- The browser talks to the server through `POST /api/pipeline` and `POST /api/transcribe` (voice button only) and nothing else. No Server Actions for the pipeline, because the route can stream each step as it finishes.
 - Cache Components is on in `next.config.ts`. A Server Component that awaits request-time data (a fetch, a query, `cookies()`, `headers()`, `searchParams`) must sit inside `<Suspense>` or the build fails. Pages here do not fetch, so this should not come up. If it does, add the `<Suspense>` with a fallback; do not turn the setting off.
 - Do not add `export const runtime = "edge"`.
 
@@ -81,7 +82,7 @@ lib/pipeline        ->  lib/ai, lib/db, lib/env, lib/shared
 - Named exports only, except the Next.js files that require a default export (`page.tsx`, `layout.tsx`).
 - No barrel files (`index.ts` that re-exports). Import from the file itself, using the `@/` alias.
 - File names are kebab-case: `step-row.tsx` exports `StepRow`.
-- Only `lib/env.ts` reads `process.env`. It checks that each variable exists and exports them, except `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`, which it only checks (the AWS SDK reads them). `AI_PROVIDER` must be `bedrock`, otherwise it throws. One model id, `BEDROCK_MODEL_ID`, serves every model call. No variable carries the `NEXT_PUBLIC_` prefix.
+- Only `lib/env.ts` reads `process.env`. It checks that each variable exists and exports them, except `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`, which it only checks (the AWS SDK reads them). `AI_PROVIDER` must be `bedrock`, otherwise it throws. One model id, `BEDROCK_MODEL_ID`, serves every Bedrock call. Speech to text uses OpenAI: `OPENAI_API_KEY` and `GPT_VOICE_MODEL`, read through `voiceEnv()` so a missing key breaks only the voice button. No variable carries the `NEXT_PUBLIC_` prefix.
 - Functions, not classes.
 
 ## Do not create

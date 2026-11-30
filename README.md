@@ -22,13 +22,13 @@ npm run dev
 
 Copy `.env.example` to `.env.local` and fill in the values first. The app is then at `http://localhost:3000`.
 
-Environment variables (names only; values go in `.env.local` and Vercel): `AI_PROVIDER` (must be `bedrock`), `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `BEDROCK_MODEL_ID`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`. `VERCEL_OIDC_TOKEN` is set by Vercel (`vercel env pull`) and the app does not read it. `GOOGLE_MAPS_SERVER_KEY` is used only by `scripts/geocode.mjs`.
+Environment variables (names only; values go in `.env.local` and Vercel): `AI_PROVIDER` (must be `bedrock`), `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `BEDROCK_MODEL_ID`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `OPENAI_API_KEY` and `GPT_VOICE_MODEL` (OpenAI speech to text for the voice button; checked only when it is used). `VERCEL_OIDC_TOKEN` is set by Vercel (`vercel env pull`) and the app does not read it. `GOOGLE_MAPS_SERVER_KEY` is used only by `scripts/geocode.mjs`.
 
 ## Stack
 
 - **App:** Next.js 16 (App Router, TypeScript), Tailwind CSS 4
 - **Data:** Supabase (Postgres with pgvector)
-- **Model:** Amazon Bedrock (Converse API) for Thai text and generation
+- **Model:** Amazon Bedrock (Converse API) for Thai text and generation; OpenAI speech to text (`GPT_VOICE_MODEL`) for the voice button
 - **Hosting:** Vercel
 
 ## Security

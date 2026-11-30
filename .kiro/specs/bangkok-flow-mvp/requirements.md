@@ -325,10 +325,10 @@ Each item records a conflict between the source spec ("MVP1 Spec: Bangkok Flow")
 
 #### Acceptance Criteria
 
-1. WHERE the browser supports speech recognition, THE Chat_Page SHALL show the "พูดเล่าเรื่อง" button.
+1. WHERE the browser supports audio recording (MediaRecorder and a microphone API), THE Chat_Page SHALL show the "พูดแทนพิมพ์" button.
 2. WHERE the browser does not support it, THE Chat_Page SHALL hide the button and keep typing and the service buttons.
-3. WHEN a user presses the button, THE Chat_Page SHALL first tell the user that the voice is sent to the browser's speech service to be turned into text.
-4. WHEN recognition finishes with `th-TH`, THE Chat_Page SHALL put the text into the text area for editing and SHALL NOT submit it.
+3. BEFORE a user presses the button, THE Chat_Page SHALL tell the user that the voice is sent to OpenAI's speech-to-text service to be turned into text.
+4. WHEN transcription (`GPT_VOICE_MODEL`, language `th`) finishes, THE Chat_Page SHALL put the text into the text area for editing and SHALL NOT submit it.
 5. IF recognition fails, THEN THE Chat_Page SHALL say so in plain Thai and keep the other input methods.
 
 ### Requirement 19: Read aloud (A2)
