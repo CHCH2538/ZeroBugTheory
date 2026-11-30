@@ -9,7 +9,7 @@ import { formatFormula, minutesFor } from "@/lib/shared/travel";
 import demoLocations from "../../../data/demo-locations.json";
 
 type Place = { id: string; name: string; lat: number; lng: number };
-type Origin = { label: string; lat: number; lng: number };
+export type Origin = { label: string; lat: number; lng: number };
 
 // Fallback only; real GPS is the primary path. Names already start with "ตำแหน่งจำลอง". Source: README "Data sources".
 const DEMO_LOCATIONS: Place[] = demoLocations;
@@ -41,14 +41,17 @@ export function OfficeList({
   offices,
   onlineUrl,
   online,
+  origin,
+  onOrigin,
 }: {
+  origin: Origin | null;
+  onOrigin: (o: Origin | null) => void;
   offices: Office[];
   onlineUrl: string | null;
   /** True for services that can be done without travelling. */
   online: boolean;
 }) {
   const id = useId();
-  const [origin, setOrigin] = useState<Origin | null>(null);
   const [district, setDistrict] = useState("");
   const [gpsBusy, setGpsBusy] = useState(false);
   const [gpsMsg, setGpsMsg] = useState<string | null>(null);
@@ -75,7 +78,7 @@ export function OfficeList({
     setGpsMsg(null);
     navigator.geolocation.getCurrentPosition(
       (p) => {
-        setOrigin({ label: "ตำแหน่งปัจจุบันของคุณ", lat: p.coords.latitude, lng: p.coords.longitude });
+        onOrigin({ label: "ตำแหน่งปัจจุบันของคุณ", lat: p.coords.latitude, lng: p.coords.longitude });
         setGpsBusy(false);
       },
       () => {
@@ -103,7 +106,7 @@ export function OfficeList({
               value={DEMO_LOCATIONS.find((d) => simLabel(d) === origin?.label)?.id ?? ""}
               onChange={(e) => {
                 const p = DEMO_LOCATIONS.find((d) => d.id === e.target.value);
-                setOrigin(p ? { label: simLabel(p), lat: p.lat, lng: p.lng } : null);
+                onOrigin(p ? { label: simLabel(p), lat: p.lat, lng: p.lng } : null);
               }}
             >
               <option value="">ไม่จำลอง</option>
@@ -168,7 +171,7 @@ export function OfficeList({
                     {formatFormula(km)}
                     <span className="t-small text-on-surface-muted"> (วัดเป็นเส้นตรง เวลาจริงอาจต่างไป)</span>
                   </p>
-                ) : origin && (office.lat === null || office.lng === null) ? (
+                ) : office.lat === null || office.lng === null ? (
                   <p>ยังไม่มีพิกัดของสถานที่นี้</p>
                 ) : null}
                 <p>เวลาทำการ: {office.hours_text ?? "ยังไม่มีข้อมูลเวลาทำการ"}</p>

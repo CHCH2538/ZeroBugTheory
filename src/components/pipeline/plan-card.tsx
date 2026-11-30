@@ -1,9 +1,13 @@
+"use client";
+
+import { useState } from "react";
 import type { PlanCard as PlanCardData } from "@/lib/pipeline/schema";
 import { cutToFit } from "@/lib/shared/line-text";
+import { distanceKm } from "@/lib/shared/haversine";
 import { buildCalendarUrl, buildLineShareUrl, buildMapsUrl } from "@/lib/shared/links";
 import { safeHttpUrl, telHref } from "@/lib/shared/safe-url";
 import { Checklist } from "@/components/pipeline/checklist";
-import { OfficeList } from "@/components/pipeline/office-list";
+import { OfficeList, type Origin } from "@/components/pipeline/office-list";
 import { ReadAloud } from "@/components/pipeline/read-aloud";
 
 export function formatThaiDate(iso: string): string {
@@ -12,15 +16,20 @@ export function formatThaiDate(iso: string): string {
 }
 
 export function PlanCard({ card }: { card: PlanCardData }) {
+  const [origin, setOrigin] = useState<Origin | null>(null);
   const title = card.role === "next" ? `ขั้นต่อไป: ${card.name}` : card.name;
   const checklistText = [
     ...card.steps.map((s, i) => `${i + 1}. ${s.text}`),
     ...card.documents.map((d) => `- ${d.text}`),
   ].join("\n");
   const calendarUrl = buildCalendarUrl({ title: card.name, location: card.offices[0]?.name ?? "", details: checklistText });
-  // shortcut: navigate link uses the first listed office with coordinates, not the user's nearest; task 6.2/7.3 can refine
-  const navOffice = card.offices.find((o) => o.lat !== null && o.lng !== null);
-  const navUrl = navOffice && navOffice.lat !== null && navOffice.lng !== null ? buildMapsUrl(navOffice.lat, navOffice.lng) : "";
+  // Nearest office to the user's chosen location; no location means no navigate link in the LINE text.
+  const nearest = origin
+    ? card.offices
+        .flatMap((o) => (o.lat !== null && o.lng !== null ? [{ o, km: distanceKm(origin, { lat: o.lat, lng: o.lng }) }] : []))
+        .sort((x, y) => x.km - y.km)[0]?.o
+    : undefined;
+  const navUrl = nearest && nearest.lat !== null && nearest.lng !== null ? buildMapsUrl(nearest.lat, nearest.lng) : "";
   const lineUrl = buildLineShareUrl(cutToFit(card.lineLines, navUrl));
   const sources = card.source.urls.flatMap((u) => {
     const href = safeHttpUrl(u);
@@ -103,7 +112,7 @@ export function PlanCard({ card }: { card: PlanCardData }) {
       {card.offices.length > 0 ? (
         <div>
           <h4 className="t-body-lg font-semibold">สถานที่ใกล้คุณ</h4>
-          <OfficeList offices={card.offices} onlineUrl={card.online.url} online={isFraud} />
+          <OfficeList offices={card.offices} onlineUrl={card.online.url} online={isFraud} origin={origin} onOrigin={setOrigin} />
         </div>
       ) : null}
 
