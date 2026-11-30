@@ -9,6 +9,8 @@ One chat page that works for as many people as possible, checked against WCAG 2.
 
 The app (MVP1 spec, features F1 to F10 and A1 to A6): a resident types or speaks a problem (lost wallet, lost ID card, transfer scam). The AI asks at most 2 questions with answer buttons, then returns a plan: checklist cards from the catalog, the nearest office, and buttons to navigate, call and share to LINE. Emergencies show 191 and 1669 first.
 
+**Scored:** the event's Inclusive Design challenge (UX / Design, 10 points) requires the pitch deck to say who the solution is designed for and how, with reasons. The answer is fixed in `design/DESIGN.md`, "Who this is designed for": six groups, each with its barrier, the features that remove it, a sourced reason and the demo moment that shows it. Every phase below uses that table; do not invent a different list.
+
 The standard has two levels:
 
 - **Floor (required, checked):** WCAG 2.2 level A and AA, and the rules in this file. Never traded for speed.
@@ -53,6 +55,7 @@ Add one requirement, "Inclusive use", with acceptance criteria in the spec's for
 
 Add a section "Accessibility and inclusion" with:
 
+- **Who and how:** the groups table from `design/DESIGN.md`, by reference, with each feature's spec ID.
 - **Exclusions found** and the decision that removes each (from the table above).
 - **Two ways to do each task:** type or speak; read or listen; option buttons or type an answer; GPS or district list or demo location; do it yourself or send it to family on LINE; call or a non-voice channel.
 - **Announcements and focus:** the table in `references/patterns.md`, filled in with the real messages.
@@ -109,9 +112,18 @@ Read `references/patterns.md` before building the conversation, the message box,
 - Sources and check dates on every checklist. The travel-time formula is shown.
 - Prompts describe the situation, never the person.
 
+- A task that adds or cuts a feature updates the "What we built" column in `design/DESIGN.md`, so the pitch never claims a cut feature.
+
 ## Phase 5: verify
 
 Run `references/testing.md`: the automated block every time, and the manual keyboard, screen reader, zoom, speech and colour checks when a person or a browser tool is available. Add its report lines to the `verify-before-done` report. Write "not run" with a reason for anything not run; never mark it passed.
+
+## Phase 6: pitch
+
+- One slide, "ออกแบบมาเพื่อใคร และอย่างไร", built from `design/DESIGN.md` ("The pitch slide").
+- Each group on the slide has its number with the source, and a demo moment the judges will actually see.
+- Capture the screenshots it needs during verification: the big speech button, the urgent card normal and under Chrome's colour-blind emulation, the LINE share message, and a short VoiceOver clip of D1.
+- Claim only what passed in the verify report. Cut features go under Roadmap, with who they would have served.
 
 ## Do not
 

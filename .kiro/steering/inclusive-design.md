@@ -8,6 +8,8 @@ Bangkok Flow is for every resident. Older people are the main users, not an edge
 
 Every task can be done at least two ways: type or speak, read or listen, call or write, do it yourself or send it to family on LINE.
 
+This is scored: the event's Inclusive Design challenge (UX / Design, 10 points) requires the pitch deck to say who it is designed for and how, with reasons. That answer lives in `design/DESIGN.md`, "Who this is designed for". Every design decision traces to a group there, and a feature added or cut updates that table.
+
 The floor is WCAG 2.2 level AA. It is never traded for speed, like the security floor in `project.md`.
 
 ## At every decision
