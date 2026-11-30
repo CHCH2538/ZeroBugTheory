@@ -1,5 +1,13 @@
 // Line icons drawn from Lucide (ISC licence, lucide.dev). Decorative only: every icon sits next to a visible word.
 const PATHS = {
+  mic: (
+    <>
+      <path d="M12 19v3" />
+      <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+      <rect x="9" y="2" width="6" height="13" rx="3" />
+    </>
+  ),
+  stop: <rect x="6" y="6" width="12" height="12" rx="2" />,
   send: (
     <>
       <path d="M5 12h14" />

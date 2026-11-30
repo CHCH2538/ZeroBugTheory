@@ -8,6 +8,7 @@ import { buildCalendarUrl, buildLineShareUrl, buildMapsUrl } from "@/lib/shared/
 import { safeHttpUrl, telHref } from "@/lib/shared/safe-url";
 import { Checklist } from "@/components/pipeline/checklist";
 import { OfficeList, type Origin } from "@/components/pipeline/office-list";
+import { ReadAloud } from "@/components/pipeline/read-aloud";
 
 export function formatThaiDate(iso: string): string {
   const d = new Date(iso);
@@ -141,6 +142,7 @@ export function PlanCard({ card }: { card: PlanCardData }) {
         <a className="btn m-press m-hover" href={calendarUrl} target="_blank" rel="noopener noreferrer">
           เพิ่มลงปฏิทิน
         </a>
+        <ReadAloud text={card.speechText} />
       </div>
 
       <div className="t-small text-on-surface-muted border-t border-line-on-surface pt-3">

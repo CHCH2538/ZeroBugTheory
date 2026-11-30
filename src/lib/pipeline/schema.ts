@@ -204,6 +204,9 @@ export const stepRecordSchema = z.object({
 });
 export type StepRecord = z.infer<typeof stepRecordSchema>;
 
+// POST /api/transcribe success body.
+export const transcribeResultSchema = z.object({ text: z.string(), ms: z.number() });
+export type TranscribeResult = z.infer<typeof transcribeResultSchema>;
 // One NDJSON line.
 export type StreamLine =
   | { type: "step"; record: StepRecord }
