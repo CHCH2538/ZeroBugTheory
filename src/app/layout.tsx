@@ -12,8 +12,8 @@ const plexThai = IBM_Plex_Sans_Thai({
 const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "ZeroBugTheory",
-  description: "AI Skill Wars entry",
+  title: "Bangkok Flow ผู้ช่วยเรื่องหน่วยงานรัฐ",
+  description: "บอกปัญหา แล้วรู้ว่าต้องไปที่ไหนและเตรียมอะไร",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
