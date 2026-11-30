@@ -22,14 +22,14 @@ Rules that apply to every task:
     - Skill: ui, inclusive-design
   - [x] 1.2 Link the Vercel project with the Vercel MCP
     - Read `.vercel/project.json` (ids only, no secrets) and call `get_project`; if the project does not exist call `create_project`
-    - Create the env var entries by name only via `create_project_env` for `AWS_BEARER_TOKEN_BEDROCK`, `AWS_REGION`, `TEXT_MODEL`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY` (names from `.env.example`); do not read or send any value from `.env.local`. If the MCP cannot create an entry without a value, leave it to task 1.3
+    - Create the env var entries by name only via `create_project_env` for `AI_PROVIDER`, `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `BEDROCK_MODEL_ID`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY` (not `VERCEL_OIDC_TOKEN`, which Vercel injects; names from `.env.example`); do not read or send any value from `.env.local`. If the MCP cannot create an entry without a value, leave it to task 1.3
     - _Requirements: 23.1_
     - Skill: backend
   - [x] 1.3 **USER:** add the values for the env vars in Vercel (dashboard or `vercel env add NAME production`) and in `.env.local`
     - Remind the user of `GOOGLE_MAPS_SERVER_KEY` too, but it is local only and is never added to Vercel
     - Wait for the user to confirm before task 2.4 and task 3.20
     - Skill: backend
-  - [ ] 1.4 Deploy the blank page to production and confirm it
+  - [-] 1.4 Deploy the blank page to production and confirm it
     - Use the Vercel MCP `create_deployment` (no git remote exists yet, so no git-triggered deploy); use `vercel deploy --prod` only if the MCP cannot upload the project
     - Confirm the production URL with `get_deployment`, open it with `web_fetch_vercel_url`, and read `get_runtime_logs` for errors
     - Record the production URL in the README
@@ -73,7 +73,7 @@ Rules that apply to every task:
     - Skill: backend
 
 - [ ] 3. Server pipeline (thin vertical slice, D2 first)
-  - [-] 3.1 Install the dependencies the design needs
+  - [x] 3.1 Install the dependencies the design needs
     - Run `npm view` on `zod`, `@aws-sdk/client-bedrock-runtime`, `@supabase/supabase-js`, `server-only` and install only those not already in `package.json`; remove `@anthropic-ai/sdk`; commit `package-lock.json`
     - Read the installed types of `@aws-sdk/client-bedrock-runtime` (`ConverseCommand`, `toolConfig`, `toolChoice`, `toolUse`) and `z.toJSONSchema` in zod before step code
     - _Requirements: 23.11_
@@ -84,7 +84,7 @@ Rules that apply to every task:
     - _Requirements: 2.1, 2.2, 4.2, 4.3, 5.8_
     - Skill: backend
   - [ ] 3.3 Write `src/lib/env.ts`, `src/lib/ai/bedrock.ts`, `src/lib/db/supabase.ts`
-    - Each starts with `import "server-only";`; `env.ts` is the only reader of `process.env`, exports `AWS_REGION`, `TEXT_MODEL`, `VISION_MODEL` (if used), `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, and checks `AWS_BEARER_TOKEN_BEDROCK` exists without exporting it, no `NEXT_PUBLIC_`; `GOOGLE_MAPS_SERVER_KEY` is not exported
+    - Each starts with `import "server-only";`; `env.ts` is the only reader of `process.env`, exports `AI_PROVIDER`, `AWS_REGION`, `BEDROCK_MODEL_ID`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, throws a clear server-side error if `AI_PROVIDER` is not `bedrock`, and checks `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` exist without exporting them (the SDK reads them); `VERCEL_OIDC_TOKEN` is not read; no `NEXT_PUBLIC_`; `GOOGLE_MAPS_SERVER_KEY` is not exported
     - _Requirements: 23.1, 23.15_
     - Skill: backend
   - [ ] 3.4 Write the pure shared code in `src/lib/shared/`

@@ -81,7 +81,7 @@ lib/pipeline        ->  lib/ai, lib/db, lib/env, lib/shared
 - Named exports only, except the Next.js files that require a default export (`page.tsx`, `layout.tsx`).
 - No barrel files (`index.ts` that re-exports). Import from the file itself, using the `@/` alias.
 - File names are kebab-case: `step-row.tsx` exports `StepRow`.
-- Only `lib/env.ts` reads `process.env`. It checks that each variable exists and exports them. No variable carries the `NEXT_PUBLIC_` prefix.
+- Only `lib/env.ts` reads `process.env`. It checks that each variable exists and exports them, except `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`, which it only checks (the AWS SDK reads them). `AI_PROVIDER` must be `bedrock`, otherwise it throws. One model id, `BEDROCK_MODEL_ID`, serves every model call. No variable carries the `NEXT_PUBLIC_` prefix.
 - Functions, not classes.
 
 ## Do not create

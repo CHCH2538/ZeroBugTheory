@@ -181,7 +181,7 @@ Each step is one exported async function, typed input/output, reads nothing but 
 
 ### AI and DB clients
 
-- `src/lib/ai/bedrock.ts` — `import "server-only";` one `new BedrockRuntimeClient({ region: AWS_REGION })`. The SDK reads the Bedrock API key from `AWS_BEARER_TOKEN_BEDROCK` itself; the code never touches it. No embeddings client is added: MVP1's 6-service closed set needs no vector search (C3), so `lib/ai/embeddings.ts` and the `EMBEDDING_MODEL` name in `.env.example` stay unused by this feature — not created, not read.
+- `src/lib/ai/bedrock.ts` — `import "server-only";` one `new BedrockRuntimeClient({ region: AWS_REGION })`. The SDK default credential chain reads `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` itself; the code never touches them. Every model call uses `BEDROCK_MODEL_ID`. No embeddings client is added: MVP1's 6-service closed set needs no vector search (C3), so `lib/ai/embeddings.ts` is not created.
 - `src/lib/db/supabase.ts` — `import "server-only";` one client, `createClient(SUPABASE_URL, SUPABASE_SECRET_KEY)`.
 - `src/lib/db/catalog.ts` — one exported function per query (`architecture.md` "one exported function per query"; `tickets.ts` in the architecture template becomes `catalog.ts` here since there is no tickets table):
   - `getServicesByIds(ids: string[])`
@@ -212,10 +212,12 @@ function required(name: string): string {
   if (!v) throw new Error(`Missing env var: ${name}`);
   return v;
 }
-required("AWS_BEARER_TOKEN_BEDROCK"); // checked only, read by the SDK, not exported
+export const AI_PROVIDER = required("AI_PROVIDER");
+if (AI_PROVIDER !== "bedrock") throw new Error(`Unsupported AI_PROVIDER: ${AI_PROVIDER}`);
+required("AWS_ACCESS_KEY_ID"); // checked only, read by the SDK, not exported
+required("AWS_SECRET_ACCESS_KEY"); // checked only, read by the SDK, not exported
 export const AWS_REGION = required("AWS_REGION");
-export const TEXT_MODEL = required("TEXT_MODEL");
-export const VISION_MODEL = required("VISION_MODEL"); // only if a step uses it
+export const BEDROCK_MODEL_ID = required("BEDROCK_MODEL_ID");
 export const SUPABASE_URL = required("SUPABASE_URL");
 export const SUPABASE_SECRET_KEY = required("SUPABASE_SECRET_KEY");
 ```
@@ -476,7 +478,7 @@ No test suite is added (`project.md`). Verification is the `verify-before-done` 
 
 **Everything else (the model calls, the route, the Supabase queries, the UI) is verified live**, per `project.md`'s "A task is finished only after `verify-before-done`... including one run of the flow on a real input," and `backend/SKILL.md`'s "no fabricated output" rule, which forbids mocking the AI steps to unit-test them in isolation:
 
-- Run D1–D4 once each on the dev server with real `AWS_BEARER_TOKEN_BEDROCK`/`SUPABASE_*` values (never read by the agent; supplied via `node --env-file=.env.local`), per the `backend` skill's "after every change" rule: two different real inputs, confirm outputs differ in a way that follows from the input.
+- Run D1–D4 once each on the dev server with real `AWS_*`/`SUPABASE_*` values (never read by the agent; supplied via `node --env-file=.env.local`), per the `backend` skill's "after every change" rule: two different real inputs, confirm outputs differ in a way that follows from the input.
 - Send a bad input (empty message) and confirm the friendly Thai message, not a stack trace (Requirement 15.5).
 - Run the `inclusive-design` automated block (`contrast.mjs`, `eslint`, the five greps) and report pass/fail per line; manual keyboard/VoiceOver/zoom passes run if a browser tool or person is available, else reported "not run" with a reason — never marked passed (Requirement 26.7, `inclusive-design` skill Phase 5).
 - `npm audit --omit=dev` before final deploy (Requirement 23.11).
