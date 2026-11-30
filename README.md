@@ -26,7 +26,7 @@ Copy `.env.example` to `.env.local` and fill in the values first. The app is the
 
 - **App:** Next.js 16 (App Router, TypeScript), Tailwind CSS 4
 - **Data:** Supabase (Postgres with pgvector)
-- **Model:** Anthropic API for vision, Thai text and generation
+- **Model:** Amazon Bedrock (Converse API) for Thai text and generation
 - **Hosting:** Vercel
 
 ## Security
@@ -45,7 +45,7 @@ Copy `.env.example` to `.env.local` and fill in the values first. The app is the
 Declared here as the rules require. None of it contains AI logic or AI output.
 
 - **Scaffold:** the unmodified `create-next-app` project, plus font loading and CSS imports in `src/app/layout.tsx` and `src/app/globals.css`, and a placeholder `src/app/page.tsx`.
-- **Libraries installed:** `@supabase/supabase-js`, `@anthropic-ai/sdk`, `zod`, `server-only`. No code calls them yet.
+- **Libraries installed:** `@supabase/supabase-js`, `@aws-sdk/client-bedrock-runtime`, `zod`, `server-only`. No code calls them yet.
 - **Design:** `design/tokens.css`, `design/motion.css`, `design/DESIGN.md`. Token values adapted from the "Quantum Systems" template by Meng To.
 - **Agent guidance:** the Kiro skills and steering files under `.kiro/`, including the `inclusive-design` skill (WCAG 2.2 AA floor, universal and inclusive design) and its token contrast check. Sources and licences are listed in `.kiro/CREDITS.md`.
 - **Lint:** `eslint.config.mjs` turns on the full recommended rule set of `eslint-plugin-jsx-a11y` (already installed with `eslint-config-next`).

@@ -21,7 +21,7 @@ src/
       schema.ts               zod schemas and their types: input, each step's output, StepRecord, result
       steps/                  One file per AI step: its prompt, its model call, its validation
     ai/
-      anthropic.ts            The one Anthropic client
+      bedrock.ts              The one BedrockRuntimeClient
       embeddings.ts           The one embeddings client
     db/
       supabase.ts             The one Supabase client
@@ -71,7 +71,7 @@ lib/pipeline        ->  lib/ai, lib/db, lib/env, lib/shared
 - A step is one exported async function with a typed input and a typed output, for example `classify(input: ClassifyInput): Promise<ClassifyOutput>`.
 - A step reads nothing but its arguments and the shared clients. No globals, no request object.
 - The prompt is a constant in the step's own file, next to the call that uses it. No shared prompts file.
-- Structured output: `client.messages.parse` with `zodOutputFormat(schema)` from `@anthropic-ai/sdk/helpers/zod`, then read `parsed_output`. Check the installed SDK's types before writing the call.
+- Structured output: Bedrock Converse with `toolConfig` holding one tool whose `inputSchema.json` comes from `z.toJSONSchema(schema)`, and `toolChoice: { tool: { name } }`. Read `toolUse.input` from the response and validate it with the zod schema. Abort with `client.send(command, { abortSignal })`. Check the installed SDK's types before writing the call.
 - `run.ts` times each step, builds its `StepRecord`, and passes it to `onStep`. Independent steps run in `Promise.all`. When a step fails, the steps that depend on it do not run.
 
 ## TypeScript
