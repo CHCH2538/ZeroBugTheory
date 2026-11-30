@@ -1,0 +1,39 @@
+import "server-only";
+import * as z from "zod";
+import { supabase } from "@/lib/db/supabase";
+import {
+  hotlineSchema,
+  officeSchema,
+  serviceLinkSchema,
+  serviceRowSchema,
+  type Hotline,
+  type Office,
+  type ServiceRow,
+} from "@/lib/pipeline/schema";
+
+const OFFICE_COLUMNS = "id,agency_id,name,district,phone,hours_text,lat,lng,list_verified,contact_verified,source_url";
+
+export async function getServicesByIds(ids: string[]): Promise<ServiceRow[]> {
+  const { data, error } = await supabase.from("services").select("*").in("id", ids);
+  if (error) throw new Error(`services: ${error.message}`);
+  return z.array(serviceRowSchema).parse(data);
+}
+
+export async function getOfficesForAgencies(agencyIds: string[]): Promise<Office[]> {
+  const { data, error } = await supabase.from("offices").select(OFFICE_COLUMNS).in("agency_id", agencyIds);
+  if (error) throw new Error(`offices: ${error.message}`);
+  return z.array(officeSchema).parse(data);
+}
+
+export async function getHotlinesByNumbers(numbers: string[]): Promise<Hotline[]> {
+  const { data, error } = await supabase.from("hotlines").select("*").in("number", numbers);
+  if (error) throw new Error(`hotlines: ${error.message}`);
+  return z.array(hotlineSchema).parse(data);
+}
+
+// Next services (F4) linked from the chosen services; the caller filters by condition.
+export async function getNextServices(serviceIds: string[]) {
+  const { data, error } = await supabase.from("service_links").select("*").in("from_service_id", serviceIds);
+  if (error) throw new Error(`service_links: ${error.message}`);
+  return z.array(serviceLinkSchema).parse(data);
+}

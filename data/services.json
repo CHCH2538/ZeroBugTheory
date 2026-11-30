@@ -1,0 +1,270 @@
+[
+  {
+    "id": "police_report_theft",
+    "name": "แจ้งความทรัพย์สินถูกขโมย / สูญหาย",
+    "agency_id": "police_metro",
+    "keywords": ["ของหาย", "โดนขโมย", "กระเป๋าหาย", "มือถือหาย", "โดนล้วง", "แจ้งความ", "ลงบันทึกประจำวัน", "โดนวิ่งราว"],
+    "example_utterances": ["กระเป๋าตังค์หายที่สยาม", "โดนขโมยมือถือบน BTS", "รถมอไซค์หายหน้าคอนโด"],
+    "office_rule": "jurisdiction_of_incident",
+    "office_rule_note": "คดีทั่วไปต้องไป สน. ที่รับผิดชอบท้องที่เกิดเหตุ ระบบต้องถามจุดเกิดเหตุแล้วหา สน. จาก polygon",
+    "online": {
+      "available": false,
+      "note": "ระบบแจ้งความออนไลน์รับเฉพาะคดีอาชญากรรมทางเทคโนโลยี คดีลักทรัพย์ทั่วไปต้องไปสถานีตำรวจ",
+      "url": null
+    },
+    "open_hours": "24 ชั่วโมง",
+    "fee_thb": 0,
+    "fee_note": "การแจ้งความร้องทุกข์ไม่มีค่าใช้จ่าย",
+    "est_minutes_at_office": null,
+    "deadline": null,
+    "pre_steps": [
+      {"text": "ถ้าบัตร ATM / บัตรเครดิตหาย โทรอายัดกับธนาคารก่อน", "condition": "lost_bank_card"},
+      {"text": "ถ้ามือถือหาย ติดต่อค่ายมือถือเพื่อระงับซิม", "condition": "lost_phone"},
+      {"text": "ตัดสินใจว่าจะ 'แจ้งความดำเนินคดี' หรือ 'ลงบันทึกประจำวันเป็นหลักฐาน' และบอกพนักงานสอบสวนให้ชัด", "condition": null}
+    ],
+    "documents": [
+      {"text": "บัตรประชาชน หรือเอกสารราชการที่มีรูปถ่าย", "required": true, "condition": null},
+      {"text": "หลักฐานความเป็นเจ้าของ เช่น ใบเสร็จ รูปถ่าย กล่อง เลขเครื่อง / IMEI", "required": false, "condition": null},
+      {"text": "รายการทรัพย์ที่หาย พร้อมมูลค่าโดยประมาณ", "required": false, "condition": null},
+      {"text": "ภาพกล้องวงจรปิด ชื่อพยาน (ถ้ามี)", "required": false, "condition": null}
+    ],
+    "info_to_remember": ["วัน-เวลาโดยประมาณที่เกิดเหตุ", "สถานที่เกิดเหตุ (จุดที่ใกล้ที่สุด)", "ลักษณะคนร้าย (ถ้าเห็น)"],
+    "steps": [
+      "เดินทางไป สน. ท้องที่เกิดเหตุ",
+      "แจ้งเจ้าหน้าที่ว่าต้องการแจ้งความดำเนินคดีหรือลงบันทึกประจำวัน",
+      "ให้ปากคำกับพนักงานสอบสวน",
+      "ขอสำเนาบันทึกประจำวัน / เลขคดีไว้ติดตาม"
+    ],
+    "next_services": [
+      {"service_id": "id_card_lost", "condition": "lost_id_card"}
+    ],
+    "sources": [
+      "https://brandinside.asia/?p=146131",
+      "https://legardy.com/free-qna/39023",
+      "https://legardy.com/blogs/police-daily-report",
+      "https://www.thairath.co.th/news/society/2751820"
+    ],
+    "verified_level": "secondary_sources",
+    "last_verified": "2026-11-25"
+  },
+  {
+    "id": "online_fraud",
+    "name": "ถูกหลอกโอนเงิน / ฉ้อโกงออนไลน์",
+    "agency_id": "police_online",
+    "keywords": ["โดนหลอก", "โอนเงินผิด", "แก๊งคอลเซ็นเตอร์", "ซื้อของออนไลน์ไม่ได้ของ", "มิจฉาชีพ", "1441"],
+    "example_utterances": ["โดนหลอกโอนเงินไปเมื่อกี้", "สั่งของในเพจแล้วไม่ได้ของ"],
+    "office_rule": "online_first",
+    "office_rule_note": "ทำได้โดยไม่ต้องเดินทาง ถ้าจะไปสถานีตำรวจให้ไป สน. ใกล้บ้านหรือท้องที่เกิดเหตุ",
+    "online": {
+      "available": true,
+      "note": "แจ้งความออนไลน์ได้ที่ thaipoliceonline.go.th เท่านั้น ไม่มีการรับแจ้งผ่านแชทหรือเพจ",
+      "url": "https://www.thaipoliceonline.go.th"
+    },
+    "open_hours": "24 ชั่วโมง (สายด่วน 1441 และระบบออนไลน์)",
+    "fee_thb": 0,
+    "fee_note": "ไม่มีค่าใช้จ่าย",
+    "est_minutes_at_office": null,
+    "deadline": "ยิ่งเร็วยิ่งดี — การระงับบัญชีปลายทางชั่วคราวมีระยะเวลาจำกัด (อ้างอิงว่า 72 ชั่วโมง)",
+    "pre_steps": [
+      {"text": "หยุดติดต่อกับมิจฉาชีพ อย่าโอนเพิ่ม", "condition": null},
+      {"text": "โทร call center ธนาคารที่ใช้โอน เพื่อขอระงับบัญชีปลายทางและรับ Bank Case ID", "condition": null},
+      {"text": "โทรสายด่วน 1441 (AOC) ได้ 24 ชั่วโมง", "condition": null}
+    ],
+    "documents": [
+      {"text": "สลิปการโอนเงิน", "required": true, "condition": null},
+      {"text": "ข้อมูลบัญชีปลายทาง (ธนาคาร เลขบัญชี ชื่อบัญชี)", "required": true, "condition": null},
+      {"text": "ภาพหน้าจอแชท / โพสต์ / URL / เบอร์โทรของผู้กระทำ", "required": true, "condition": null},
+      {"text": "Bank Case ID ที่ได้จากธนาคาร", "required": false, "condition": null},
+      {"text": "สำเนาบัตรประชาชน", "required": false, "condition": null}
+    ],
+    "info_to_remember": ["วัน-เวลาและจำนวนเงินที่โอนแต่ละครั้ง"],
+    "steps": [
+      "ติดต่อธนาคารต้นทางเพื่อระงับบัญชีปลายทาง",
+      "โทร 1441",
+      "แจ้งความออนไลน์ที่ thaipoliceonline.go.th แนบหลักฐาน แล้วเก็บเลขรับแจ้งไว้ติดตาม"
+    ],
+    "next_services": [],
+    "sources": [
+      "https://legardy.com/blogs/report-bank-transfer-scam-within-72-hours",
+      "https://www.thaipbs.or.th/now/content/1268",
+      "https://www.scb.co.th/th/personal-banking/fraud-fighter/how-to/fraud-occured",
+      "https://www.mdes.go.th/AOC1441/En",
+      "https://www.thairath.co.th/news/society/2751820"
+    ],
+    "verified_level": "secondary_sources",
+    "last_verified": "2026-11-25"
+  },
+  {
+    "id": "id_card_lost",
+    "name": "ทำบัตรประชาชนใหม่ กรณีหาย / ถูกทำลาย",
+    "agency_id": "bma_district",
+    "keywords": ["บัตรประชาชนหาย", "บัตรหาย", "ทำบัตรใหม่", "บัตรพัง", "บัตรชำรุด"],
+    "example_utterances": ["บัตรประชาชนหาย ต้องแจ้งความไหม", "จะทำบัตรประชาชนใหม่ที่ไหนได้บ้าง"],
+    "office_rule": "any_office",
+    "office_rule_note": "ยื่นได้ที่สำนักงานเขตใดก็ได้ หรือจุดบริการด่วนมหานคร (ตรวจกับจุดบริการก่อนว่ารับกรณีบัตรหาย)",
+    "alt_agency_ids": ["bma_express"],
+    "online": {"available": false, "note": "ต้องไปถ่ายรูปและพิมพ์ลายนิ้วมือด้วยตัวเอง", "url": null},
+    "booking": {"name": "BMA Q", "note": "จองคิวงานทะเบียนล่วงหน้าที่สำนักงานเขต"},
+    "open_hours": "ตามเวลาทำการของแต่ละจุด (ดู offices)",
+    "fee_thb": 100,
+    "fee_note": "ค่าธรรมเนียม 100 บาท ถ้ายื่นเกิน 60 วันนับจากวันที่บัตรหาย มีค่าปรับไม่เกิน 100 บาท",
+    "est_minutes_at_office": 15,
+    "deadline": "ภายใน 60 วันนับจากวันที่บัตรหายหรือถูกทำลาย",
+    "pre_steps": [
+      {"text": "ไม่ต้องแจ้งความก่อน ยกเว้นบัตรถูกขโมยหรือสงสัยว่ามีคนนำไปใช้", "condition": null}
+    ],
+    "documents": [
+      {"text": "เอกสารราชการที่มีรูปถ่าย เช่น ใบขับขี่ หนังสือเดินทาง", "required": true, "condition": "has_photo_id"},
+      {"text": "ถ้าไม่มีเอกสารที่มีรูปถ่าย ให้พาเจ้าบ้านหรือบุคคลน่าเชื่อถือไปรับรองตัวตน", "required": true, "condition": "no_photo_id"},
+      {"text": "หลักฐานการแจ้งความ (เฉพาะกรณีที่ไปแจ้งความมาแล้ว)", "required": false, "condition": "has_police_report"}
+    ],
+    "info_to_remember": [],
+    "steps": [
+      "จองคิว BMA Q (ถ้าไปสำนักงานเขต) หรือไปจุดบริการด่วนมหานคร",
+      "แจ้งบัตรหายกับเจ้าหน้าที่ แสดงเอกสาร",
+      "ถ่ายรูป ตรวจลายนิ้วมือ ชำระค่าธรรมเนียม รับบัตร"
+    ],
+    "next_services": [],
+    "sources": [
+      "https://www.ktc.co.th/article/knowledge/salary-man/lost-thai-id-card",
+      "https://www.thansettakij.com/general-news/508803",
+      "https://www.thairath.co.th/lifestyle/life/2909122",
+      "https://www.thairath.co.th/lifestyle/life/2818786",
+      "https://legardy.com/blogs/lost-thai-id-card-police-report-replacement"
+    ],
+    "verified_level": "secondary_sources",
+    "last_verified": "2026-11-25"
+  },
+  {
+    "id": "id_card_expired",
+    "name": "ทำบัตรประชาชนใหม่ กรณีหมดอายุ",
+    "agency_id": "bma_district",
+    "keywords": ["บัตรหมดอายุ", "ต่อบัตรประชาชน", "บัตรประชาชนจะหมดอายุ"],
+    "example_utterances": ["บัตรประชาชนหมดอายุเดือนหน้า", "บัตรหมดอายุมา 3 เดือนแล้ว"],
+    "office_rule": "any_office",
+    "office_rule_note": "สำนักงานเขตใดก็ได้ หรือจุดบริการด่วนมหานคร",
+    "alt_agency_ids": ["bma_express"],
+    "online": {"available": false, "note": null, "url": null},
+    "booking": {"name": "BMA Q", "note": "จองคิวงานทะเบียนล่วงหน้าที่สำนักงานเขต"},
+    "open_hours": "ตามเวลาทำการของแต่ละจุด (ดู offices)",
+    "fee_thb": 0,
+    "fee_note": "ไม่เสียค่าธรรมเนียมถ้ายื่นภายใน 60 วันนับจากวันหมดอายุ เกินกำหนดมีค่าปรับไม่เกิน 100 บาท",
+    "est_minutes_at_office": 15,
+    "deadline": "ภายใน 60 วันนับจากวันหมดอายุ (ยื่นล่วงหน้าได้ภายใน 60 วันก่อนหมดอายุ)",
+    "reminder_rules": [{"days_before_expiry": 60}, {"days_before_expiry": 30}, {"days_after_expiry": 45}],
+    "pre_steps": [],
+    "documents": [
+      {"text": "บัตรประชาชนใบเดิมที่หมดอายุ", "required": true, "condition": null},
+      {"text": "ถ้าบัตรหมดอายุมานาน ให้พาเจ้าบ้านหรือบุคคลน่าเชื่อถือไปรับรอง", "required": false, "condition": "expired_long"}
+    ],
+    "info_to_remember": [],
+    "steps": [
+      "จองคิว BMA Q หรือไปจุดบริการด่วนมหานคร",
+      "ยื่นบัตรเดิม ถ่ายรูป ตรวจลายนิ้วมือ รับบัตร"
+    ],
+    "next_services": [],
+    "sources": [
+      "https://www.thairath.co.th/lifestyle/life/2056217",
+      "https://www.thairath.co.th/lifestyle/life/2818786",
+      "https://www.dailynews.co.th/articles/4078596/"
+    ],
+    "verified_level": "secondary_sources",
+    "last_verified": "2026-11-25"
+  },
+  {
+    "id": "dl_renew_5y",
+    "name": "ต่อใบขับขี่ส่วนบุคคล 5 ปี (รถยนต์ / จักรยานยนต์)",
+    "agency_id": "dlt",
+    "keywords": ["ต่อใบขับขี่", "ใบขับขี่หมดอายุ", "ใบขับขี่ 5 ปี", "อบรมใบขับขี่ออนไลน์"],
+    "example_utterances": ["ใบขับขี่หมดเดือนหน้าต้องทำไง", "ใบขับขี่หมดอายุมา 2 ปีแล้ว"],
+    "office_rule": "any_office",
+    "office_rule_note": "สำนักงานขนส่งกรุงเทพมหานครพื้นที่ 1–5 แห่งใดก็ได้",
+    "online": {
+      "available": "partial",
+      "note": "อบรมออนไลน์ได้ (DLT e-Learning) แต่ต้องไปสำนักงานขนส่งเพื่อตรวจสมรรถภาพร่างกายและรับบัตร",
+      "url": "https://gecc.dlt.go.th"
+    },
+    "booking": {"name": "DLT Smart Queue / gecc.dlt.go.th", "note": "ยืนยันตัวตนผ่าน ThaID ก่อนจอง จองล่วงหน้าอย่างน้อย 1 วัน หรือ walk-in"},
+    "open_hours": null,
+    "fee_thb": {"car": 505, "motorcycle": 255},
+    "fee_note": "ค่าคำขอ 5 บาท + ค่าใบอนุญาต (รถยนต์ 500 / จักรยานยนต์ 250)",
+    "est_minutes_at_office": null,
+    "deadline": "ต่อล่วงหน้าได้ 6 เดือนก่อนหมดอายุ ขับขี่ขณะใบขับขี่หมดอายุมีโทษปรับสูงสุด 2,000 บาท",
+    "reminder_rules": [{"days_before_expiry": 180}, {"days_before_expiry": 60}, {"days_before_expiry": 14}],
+    "eligibility_rules": [
+      {"condition": "expired_lte_1y_or_not_expired", "text": "อบรมออนไลน์ได้"},
+      {"condition": "expired_gt_1y", "text": "มีเงื่อนไขเพิ่ม (อบรม/สอบที่สำนักงานขนส่ง) — ให้ตรวจกับกรมการขนส่งทางบกก่อน", "verify": true}
+    ],
+    "pre_steps": [
+      {"text": "อบรมออนไลน์ผ่าน DLT e-Learning แล้วบันทึกหลักฐานผ่านการอบรม", "condition": "expired_lte_1y_or_not_expired"},
+      {"text": "ขอใบรับรองแพทย์ (อายุไม่เกิน 1 เดือน)", "condition": null},
+      {"text": "ยืนยันตัวตนด้วย ThaID แล้วจองคิว", "condition": null}
+    ],
+    "documents": [
+      {"text": "บัตรประชาชนตัวจริง", "required": true, "condition": null},
+      {"text": "ใบขับขี่ฉบับเดิม", "required": true, "condition": null},
+      {"text": "ใบรับรองแพทย์ อายุไม่เกิน 1 เดือน", "required": true, "condition": null},
+      {"text": "หลักฐานผ่านการอบรม DLT e-Learning", "required": true, "condition": "expired_lte_1y_or_not_expired"}
+    ],
+    "info_to_remember": [],
+    "steps": [
+      "อบรมออนไลน์ (ถ้าเข้าเงื่อนไข)",
+      "จองคิว DLT Smart Queue",
+      "ไปตามนัด: ยื่นคำขอ ตรวจเอกสาร",
+      "ทดสอบสมรรถภาพ: ตาบอดสี สายตาทางลึก สายตาทางกว้าง ปฏิกิริยาเท้า",
+      "ชำระเงิน ถ่ายรูป รับใบขับขี่"
+    ],
+    "next_services": [],
+    "sources": [
+      "https://www.sanook.com/auto/100687/",
+      "https://www.sanook.com/auto/99811/",
+      "https://www.autospinn.com/2026/02/renew-a-driver-s-license-2026-147762",
+      "https://www.bangkokbiznews.com/news/news-update/1192889",
+      "https://www.grab.com/th/blog/driver/ทำใบขับขี่ออนไลน์/",
+      "https://www.sanook.com/auto/77976/"
+    ],
+    "verified_level": "secondary_sources",
+    "last_verified": "2026-11-25"
+  },
+  {
+    "id": "move_house",
+    "name": "แจ้งย้ายที่อยู่ (ย้ายปลายทาง)",
+    "agency_id": "bma_district",
+    "keywords": ["ย้ายทะเบียนบ้าน", "ย้ายเข้า", "ย้ายออก", "ย้ายปลายทาง", "ย้ายบ้าน"],
+    "example_utterances": ["ย้ายมาอยู่คอนโดใหม่ต้องย้ายทะเบียนบ้านไหม", "จะย้ายชื่อเข้าบ้านแม่"],
+    "office_rule": "district_of_destination",
+    "office_rule_note": "ย้ายปลายทาง: ไปสำนักงานเขตของบ้านหลังใหม่ที่จะย้ายเข้าได้เลย ไม่ต้องกลับไปย้ายออกที่ต้นทาง",
+    "online": {"available": false, "note": null, "url": null},
+    "booking": {"name": "BMA Q", "note": null},
+    "open_hours": "ตามเวลาทำการฝ่ายทะเบียนสำนักงานเขต",
+    "fee_thb": 20,
+    "fee_note": "20 บาทต่อการยื่น 1 ครั้ง ถ้าแจ้งเกิน 15 วันมีโทษปรับไม่เกิน 1,000 บาท",
+    "est_minutes_at_office": null,
+    "deadline": "ภายใน 15 วันนับจากวันที่ย้ายเข้า",
+    "pre_steps": [
+      {"text": "ขอความยินยอมจากเจ้าบ้านของบ้านหลังใหม่ (และขอยืมทะเบียนบ้านฉบับเจ้าบ้าน)", "condition": null}
+    ],
+    "documents": [
+      {"text": "บัตรประชาชนของผู้ย้าย", "required": true, "condition": null},
+      {"text": "ทะเบียนบ้านฉบับเจ้าบ้าน (บ้านที่จะย้ายเข้า)", "required": true, "condition": null},
+      {"text": "บัตรประชาชนของเจ้าบ้าน", "required": true, "condition": null},
+      {"text": "หนังสือมอบหมาย/ยินยอมจากเจ้าบ้าน (ถ้าเจ้าบ้านไม่ได้ไปเอง)", "required": true, "condition": "owner_not_present"}
+    ],
+    "info_to_remember": ["บ้านเลขที่และเขตของที่อยู่เดิม"],
+    "steps": [
+      "ไปสำนักงานเขตของบ้านใหม่",
+      "ยื่นเอกสาร เจ้าหน้าที่ตรวจสอบ",
+      "ชำระค่าธรรมเนียม เจ้าหน้าที่เพิ่มชื่อในทะเบียนบ้านใหม่"
+    ],
+    "next_services": [],
+    "sources": [
+      "https://www.superagent.co/th/blog/changing-your-address-after-moving-condos-which-agencies-to-notify",
+      "https://www.superagent.co/th/blog/do-you-need-to-change-your-house-registration-when-renting-a-condo-in-bangk",
+      "https://www.thansettakij.com/business/economy/579459",
+      "https://www.thansettakij.com/general-news/455243",
+      "https://www.blockdit.com/posts/699d15c24f1fac541f9adb85"
+    ],
+    "verified_level": "secondary_sources",
+    "last_verified": "2026-11-25"
+  }
+]
