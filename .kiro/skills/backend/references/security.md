@@ -52,13 +52,13 @@ vercel firewall rules add "Rate limit pipeline" \
   --condition '{"type":"path","op":"pre","value":"/api"}' \
   --action rate_limit \
   --rate-limit-window 60 \
-  --rate-limit-requests 120 \
+  --rate-limit-requests 300 \
   --rate-limit-keys ip \
   --rate-limit-action deny \
   --yes
 ```
 
-This rule is already staged on the Vercel project at 120 requests a minute per IP. A human publishes it with `vercel firewall publish`. To change the number later, `vercel firewall rules update "Rate limit pipeline"` needs `--action rate_limit` alongside the new `--rate-limit-requests`, or the change is ignored. Ask a human before changing or publishing: it alters the Vercel project. A spending limit on the model provider's console is the backstop, and only a human can set it.
+This rule is live on the Vercel project at 300 requests a minute per IP (raised from 120 on 30 November). To change the number later, `vercel firewall rules update "Rate limit pipeline"` needs `--action rate_limit` alongside the new `--rate-limit-requests`, or the change is ignored. Ask a human before changing or publishing: it alters the Vercel project. A spending limit on the model provider's console is the backstop, and only a human can set it.
 
 **Misinformation.** Numbers shown to the user are computed by code from retrieved rows. The model words them; it does not produce them.
 

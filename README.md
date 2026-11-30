@@ -58,7 +58,7 @@ Environment variables (names only; values go in `.env.local` and Vercel): `AI_PR
 
 - Security headers, including a Content-Security-Policy, are set in `next.config.ts`.
 - All input is validated on the server before use. Keys stay on the server.
-- The server route is rate limited to 120 requests a minute per IP on Vercel.
+- The server route is rate limited to 300 requests a minute per IP on Vercel.
 - The rules the build follows are in `.kiro/skills/backend/references/security.md`, organised by the OWASP Top 10:2025.
 
 ## How Kiro was used
