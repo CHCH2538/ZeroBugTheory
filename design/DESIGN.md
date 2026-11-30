@@ -16,7 +16,7 @@ Main user: an older Bangkok resident who is not confident with apps and finds ty
 
 | Group (the challenge's words) | Who exactly | Why today's services shut them out | What we built (spec ID) | Reason | Judges see it in |
 |---|---|---|---|---|---|
-| ผู้สูงอายุ | Residents aged 60+, low vision, slow typing, tremor | Small text, dense official pages, many steps to remember, wrong office visited | 18px text, 48px buttons with gaps, 3 big service buttons, speak instead of type (A1), read aloud (A2), one plan in order | Over 20% of Thais are 60+ in 2025 ([UNFPA](https://thailand.unfpa.org/en/UNFPA-Thailand-Policy-Brief-English)); the spec cites the same for Bangkok ([กรุงเทพธุรกิจ](https://www.bangkokbiznews.com/social/1022359)). 12.6% of Thais aged 50+ have moderate vision loss ([RAAB Thailand, PLOS One 2014](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0114245)) | D4 |
+| ผู้สูงอายุ | Residents aged 60+, low vision, slow typing, tremor | Small text, dense official pages, many steps to remember, wrong office visited | 18px text, 48px buttons with gaps, 3 big service buttons, one plan in order | Over 20% of Thais are 60+ in 2025 ([UNFPA](https://thailand.unfpa.org/en/UNFPA-Thailand-Policy-Brief-English)); the spec cites the same for Bangkok ([กรุงเทพธุรกิจ](https://www.bangkokbiznews.com/social/1022359)). 12.6% of Thais aged 50+ have moderate vision loss ([RAAB Thailand, PLOS One 2014](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0114245)) | D4 |
 | ผู้พิการ: ตาบอด / สายตาเลือนราง | Screen reader users (VoiceOver, TalkBack), people who zoom | Updates appear silently, unlabelled buttons, layouts break when zoomed | Native controls with labels, each reply announced in one line, focus moves to what they need, works at 400% zoom | About 4.2 million Thais have a disability, about half registered ([ILO, via UNESCAP](https://www.unescap.org/sites/default/d8files/event-documents/Session%202_Kenichi%20Hirose,%20ILO.pdf)) | D1 with VoiceOver (a short clip) |
 | ผู้พิการ: หูหนวก / พูดไม่ได้ | Deaf and speech-impaired residents | The fix for fraud and emergencies is "call a hotline" | A non-voice channel next to every phone number (online police report; TTRS only if verified), the whole plan readable as text | TTRS has been suspended before for lack of funds ([อมรินทร์ทีวี](https://www.amarintv.com/spotlight/sustainability/517820)), so it is checked, not assumed | D2 urgent card |
 | คนตาบอดสี | Red-green colour-blind residents | "Urgent" and "error" shown only as red or orange | Every state is an icon + a word + colour; urgent card has a border, an icon and "ด่วน" | About 7% of Thais are colour-blind (Royal College of Ophthalmologists of Thailand, via [MGR Online, 2009](https://social-mgr.mgronline.com/general/detail/9520000008936)) | D2 card shown in Chrome's colour-blind emulation, side by side |
@@ -26,13 +26,15 @@ Main user: an older Bangkok resident who is not confident with apps and finds ty
 ### How: the rules behind the table
 
 1. **One page for everyone.** No separate accessible version, no overlay widget.
-2. **Every task at least two ways:** type or speak; read or listen; tap or type an answer; GPS, district list or demo location; call or write; do it yourself or send it to family.
+2. **Every task at least two ways:** type or tap a topic card; tap or type an answer; GPS, district list or demo location; call or write; do it yourself or send it to family.
 3. **Never colour alone:** icon + word + colour on every state.
 4. **Plain Thai,** including the AI's own words.
 5. **Nothing lost:** typed text kept after any failure; speech never sent until the user presses send.
 6. **The floor is checked:** WCAG 2.2 AA, contrast script, lint, keyboard, VoiceOver, zoom, colour-blind emulation (see the `inclusive-design` skill).
 
 ### Not covered in MVP1 (say so in the pitch, under Roadmap)
+
+- Voice: speak instead of type (A1) and read aloud (A2) were cut on 30 November. Who it affects: older residents who find typing Thai hard, blind users who prefer listening, and residents who read Thai with difficulty. Typing, the topic cards and the screen reader path remain.
 
 - Replies in languages other than Thai. The catalog is Thai; machine-translating official requirements on the fly risks wrong facts.
 - Sign-language video for common services.
@@ -43,8 +45,8 @@ Main user: an older Bangkok resident who is not confident with apps and finds ty
 One of the 8 content slides. Title: **ออกแบบมาเพื่อใคร และอย่างไร**.
 
 - Left: the main user in one line ("ยายที่บัตรประชาชนหาย พิมพ์ไม่คล่อง ไม่รู้ต้องไปที่ไหน"), and the group list with one number each from the table, sources in small text.
-- Right: three moments from the demo, as screenshots: the big "พูดเล่าเรื่อง" button, the urgent card normal and in colour-blind emulation, the "ส่งให้ลูกหลาน" LINE message.
-- Bottom line: "ทุกงานทำได้อย่างน้อย 2 ทาง: พิมพ์หรือพูด อ่านหรือฟัง โทรหรือเขียน ทำเองหรือส่งให้ลูกหลาน".
+- Right: three moments from the demo, as screenshots: the three big topic cards, the urgent card normal and in colour-blind emulation, the "ส่งให้ลูกหลาน" LINE message.
+- Bottom line: "ทุกงานทำได้อย่างน้อย 2 ทาง: พิมพ์หรือกดเลือกเรื่อง โทรหรือเขียน ทำเองหรือส่งให้ลูกหลาน".
 
 Rules for the slide:
 
@@ -75,7 +77,7 @@ A chat app called ที่เดียว. A warm cream page, white cards with 
 | Input background on the page | `--field` | |
 | Step succeeded, warning, failed | `--ok`, `--warn`, `--danger` in panels; the `-ink` versions on the page | |
 
-- One accent. Green marks the main actions (speak, send) and selected states. Do not use it for decoration.
+- One accent. Green marks the main action (send) and selected states. Do not use it for decoration.
 - Green reads as "fine", so urgent never uses it: the urgent card has a 4px `--danger` border, a warning icon and "ด่วน". A failed state always carries an icon and a word, never colour alone.
 - Do not add colours. If a new role is needed, add a token to `tokens.css` first, add the pairing to `.kiro/skills/inclusive-design/scripts/contrast.mjs`, and run it.
 - Under forced colours (Windows contrast themes) backgrounds and shadows are replaced. `tokens.css` gives `.surface` a system-colour border so panels keep their edge.
@@ -110,9 +112,9 @@ The three families are loaded with `next/font/google` in `src/app/layout.tsx`: I
 ## Components
 
 - **Every target:** at least `--target-min` (48px) tall and wide, `--target-gap` apart.
-- **Primary button:** `--accent` fill, `--on-accent` text, `--radius-control`, weight 600. The big "กดแล้วพูดเล่าเรื่อง" button on the welcome screen, and the send button.
+- **Primary button:** `--accent` fill, `--on-accent` text, `--radius-control`, weight 600. The send button.
 - **Suggestion cards (welcome screen):** white, `--line-strong` border, an icon, a bold title and a one-line subtitle. Each sends its service into the real pipeline.
-- **Message box:** pinned to the bottom only during a conversation and only on screens 700px or taller, so it never covers the focused control when zoomed. The send button says "ส่ง" next to its arrow; the speak button says "พูด".
+- **Message box:** pinned to the bottom only during a conversation and only on screens 700px or taller, so it never covers the focused control when zoomed. The send button says "ส่ง" next to its arrow.
 - **Big home buttons:** secondary style, full width, `t-body-lg`, an icon and a word each.
 - **Answer options:** secondary style, full width on a phone.
 - **Urgent card:** a white card (`surface`) with a 4px `--danger` border, a warning icon and the word "ด่วน" in its heading. Never a red fill.
