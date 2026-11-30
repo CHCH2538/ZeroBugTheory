@@ -1,5 +1,4 @@
 import { pipelineInputSchema, type StreamLine } from "@/lib/pipeline/schema";
-import { runPipeline } from "@/lib/pipeline/run";
 
 const NDJSON = { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store" };
 
@@ -21,6 +20,8 @@ export async function POST(request: Request) {
     return badRequest("กรุณาพิมพ์ข้อความ (ไม่เกิน 500 ตัวอักษรต่อข้อความ) แล้วลองอีกครั้ง");
   }
 
+  // Loaded after validation so bad input gets its friendly 400 even if env is broken.
+  const { runPipeline } = await import("@/lib/pipeline/run");
   const encoder = new TextEncoder();
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {

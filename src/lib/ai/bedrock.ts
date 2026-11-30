@@ -35,12 +35,13 @@ export async function callStructured<S extends z.ZodType>(opts: {
       const res = await bedrock.send(
         new ConverseCommand({
           modelId: BEDROCK_MODEL_ID,
-          system: [{ text: opts.system }],
+          system: [{ text: `${opts.system}\n\nAlways answer by calling the tool "${TOOL_NAME}". Do not reply with plain text.` }],
           messages,
           inferenceConfig: { maxTokens: opts.maxTokens ?? 2048 },
           toolConfig: {
             tools: [{ toolSpec: { name: TOOL_NAME, description: "Return the answer in this exact shape.", inputSchema: { json: toDocument(z.toJSONSchema(opts.schema)) } } }],
-            toolChoice: { tool: { name: TOOL_NAME } },
+            // shortcut: the configured model rejects forced tool_choice, so "auto" + instruction; zod still validates. Switch back to { tool } on a model that allows it.
+            toolChoice: { auto: {} },
           },
         }),
         { abortSignal: signal },
