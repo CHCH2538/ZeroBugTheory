@@ -80,7 +80,7 @@ Declared here as the rules require. None of it contains AI logic or AI output.
 - **Hosting setup:** the Vercel project was created and linked, one environment variable was added, and the rate-limit rule was staged. Nothing was deployed before the event.
 
 ## Data sources
-All datasets come from `bangkok-flow-catalog/` (compiled 2026-11-25, copied unchanged into `data/` on 2026-11-30). Every service has `verified_level: secondary_sources`: the facts come from news and articles that cite the agencies, not from the agencies' own notices. The app says this in its footer. `last_verified` is the date a row was last checked; the app shows "ควรโทรยืนยัน" when it is more than 90 days old.
+All datasets come from `bangkok-flow-catalog/` (compiled 2026-11-25, copied unchanged into `data/` on 2026-11-30). The folder is in this repo with its own README, schema, seed, geocoding script and `geocode_review.csv`; the four files in `data/` are byte-identical to `bangkok-flow-catalog/catalog/`. Every service has `verified_level: secondary_sources`: the facts come from news and articles that cite the agencies, not from the agencies' own notices. The app says this in its footer. `last_verified` is the date a row was last checked; the app shows "ควรโทรยืนยัน" when it is more than 90 days old.
 
 | File in `data/` | Content | Source |
 | --- | --- | --- |
