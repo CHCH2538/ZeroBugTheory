@@ -36,7 +36,8 @@ export const pipelineInputSchema = z.object({
       }),
     )
     .min(1)
-    .max(10),
+    .max(10)
+    .refine((m) => m[0].role === "user" && m[m.length - 1].role === "user", "first and last message must be from the user"),
   // Set by the fallback menu (F10): skips Understand and goes straight to Retrieve.
   serviceId: serviceIdSchema.optional(),
 });
@@ -111,7 +112,7 @@ export type PreProcessOutput = z.infer<typeof preProcessOutputSchema>;
 
 // Flat shape for the model (one object, no unions); `kind` picks which fields count.
 export const understandModelSchema = z.object({
-  kind: z.enum(["plan", "question", "unsupported"]),
+  kind: z.enum(["plan", "question", "unsupported", "emergency"]),
   service_ids: z.array(serviceIdSchema).max(2),
   conditions: z.array(conditionSchema).max(10),
   question: z.string().max(120),
@@ -124,6 +125,7 @@ export const understandOutputSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("plan"), serviceIds: z.array(serviceIdSchema).min(1), conditions: z.array(conditionSchema) }),
   z.object({ kind: z.literal("question"), question: z.string(), options: z.array(z.string()).min(2).max(4) }),
   z.object({ kind: z.literal("unsupported"), message: z.string() }),
+  z.object({ kind: z.literal("emergency") }),
 ]);
 export type UnderstandOutput = z.infer<typeof understandOutputSchema>;
 
@@ -172,7 +174,7 @@ export const planCardSchema = z.object({
   source: z.object({ urls: z.array(z.string()), lastVerified: z.string(), verifiedLevel: z.string() }),
   reviewLabels: z.array(z.string()),
   speechText: z.string(),
-  lineText: z.string(),
+  lineLines: z.array(z.string()), // the browser adds the navigate link (it knows the nearest office)
 });
 export type PlanCard = z.infer<typeof planCardSchema>;
 
