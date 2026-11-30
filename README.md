@@ -53,5 +53,27 @@ Declared here as the rules require. None of it contains AI logic or AI output.
 - **Hosting setup:** the Vercel project was created and linked, one environment variable was added, and the rate-limit rule was staged. Nothing was deployed before the event.
 
 ## Data sources
+Production URL: https://zerobugtheory.vercel.app
 
-> Fill in on the day: each dataset, its source URL, and the date it was downloaded. Say the same in the pitch.
+All datasets come from `bangkok-flow-catalog/` (compiled 2026-11-25, copied unchanged into `data/` on 2026-11-30). Every service has `verified_level: secondary_sources`: the facts come from news and articles that cite the agencies, not from the agencies' own notices. The app says this in its footer. `last_verified` is the date a row was last checked; the app shows "ควรโทรยืนยัน" when it is more than 90 days old.
+
+| File in `data/` | Content | Source |
+| --- | --- | --- |
+| `services.json` | 6 services: documents, steps, fee, deadline, office rule, online channel | The `sources` list inside each service (brandinside.asia, legardy.com, thairath.co.th, ktc.co.th, thansettakij.com and others). All six are `secondary_sources` |
+| `agencies.json` | 7 agencies with hotline and website | metro.police.go.th, bangkok.go.th, thaipoliceonline.go.th, mdes.go.th/AOC1441, gecc.dlt.go.th |
+| `hotlines.json` | 6 hotlines | Per-row `source`. 191, 1669 and 1111 are "ข้อมูลทั่วไป (ควรยืนยัน)" with no source link |
+| `offices.csv` | 156 offices: 50 district offices, 19 BMA express points, 5 transport offices, 82 police stations | Per-row `source_url`; lists in `bangkok-flow-catalog/README.md` |
+
+Open gaps (from the catalog README, still open):
+1. Police station lists for บก.น. 1, 4 and 8 are incomplete (`list_verified = false`).
+2. No police jurisdiction polygons exist, so the app tells the user to call the station to confirm it covers the area.
+3. District office hours are a generic value; check each district.
+4. Addresses and hours for transport offices 1, 3, 4 and 5 are missing.
+5. The rule for driving licences expired more than 1 year is disputed between sources (`verify: true` on `dl_renew_5y`).
+6. Hotlines 191, 1669 and 1111 have no source link.
+7. The late fee for an ID card after 60 days is "up to 100 baht" in most sources; one article says 200.
+
+Other values:
+- **Coordinates:** `lat` and `lng` in `offices.csv` come from Google Places API (New) through `bangkok-flow-catalog/scripts/geocode.mjs`, then a human review of `geocode_review.csv`. Status: not yet run (the catalog ships without coordinates). Google Maps Platform terms limit how long coordinates may be stored; check the current terms before keeping them beyond the event.
+- **Travel speed:** 19.1 km/h, TomTom Traffic Index average speed for Bangkok. Source URL and date: not recorded, to be filled in.
+- **Demo locations (Siam, Asok):** not yet supplied.
