@@ -1,0 +1,399 @@
+"use client";
+
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import type { PipelineResponse, ServiceId, StepRecord, StreamLine } from "@/lib/pipeline/schema";
+import { ResultPanel } from "@/components/pipeline/result-panel";
+import { formatThaiDate } from "@/components/pipeline/plan-card";
+import { STEP_TITLES } from "@/components/pipeline/step-row";
+import { StepTrace } from "@/components/pipeline/step-trace";
+
+type Msg = { role: "user" | "assistant"; content: string };
+
+const SERVICES: { id: ServiceId; label: string }[] = [
+  { id: "police_report_theft", label: "แจ้งความของหาย" },
+  { id: "id_card_lost", label: "บัตรประชาชนหาย" },
+  { id: "online_fraud", label: "โดนหลอกโอนเงิน" },
+  { id: "id_card_expired", label: "บัตรประชาชนหมดอายุ" },
+  { id: "dl_renew_5y", label: "ต่อใบขับขี่" },
+  { id: "move_house", label: "ย้ายทะเบียนบ้าน" },
+];
+const EXAMPLES = ["เมื่อกี้โดนหลอกโอนเงินไป 5,000", "บัตรประชาชนยายหาย ต้องทำยังไง"];
+const MAX_TEXT = 500;
+const MAX_MESSAGES = 10;
+
+const MSG_NETWORK = "ส่งไม่สำเร็จ ข้อความของคุณยังอยู่ ลองส่งอีกครั้ง หรือเลือกเรื่องจากปุ่มด้านล่าง";
+const MSG_SLOW = "ระบบตอบช้าหรือขัดข้อง ข้อความของคุณยังอยู่ เลือกเรื่องจากปุ่มได้เลย";
+const MSG_429 = "ตอนนี้มีคนใช้เยอะ รอสักครู่แล้วกดส่งอีกครั้ง ข้อความของคุณยังอยู่";
+
+// ---- Stream parsing: one hand-written guard for outside data ----
+function isObj(v: unknown): v is Record<string, unknown> {
+  return typeof v === "object" && v !== null;
+}
+function isStreamLine(v: unknown): v is StreamLine {
+  if (!isObj(v)) return false;
+  if (v.type === "step") {
+    const r = v.record;
+    return isObj(r) && typeof r.name === "string" && typeof r.ok === "boolean" && typeof r.ms === "number" && Array.isArray(r.details);
+  }
+  if (v.type === "final") {
+    const r = v.response;
+    if (!isObj(r)) return false;
+    if (r.kind === "question") return typeof r.question === "string" && Array.isArray(r.options);
+    if (r.kind === "emergency") return Array.isArray(r.numbers);
+    if (r.kind === "unsupported") return typeof r.message === "string" && Array.isArray(r.hotlines);
+    if (r.kind === "plan")
+      return (
+        Array.isArray(r.cards) &&
+        r.cards.every(
+          (c: unknown) =>
+            isObj(c) &&
+            Array.isArray(c.steps) &&
+            Array.isArray(c.documents) &&
+            Array.isArray(c.offices) &&
+            Array.isArray(c.hotlines) &&
+            Array.isArray(c.reviewLabels) &&
+            isObj(c.source) &&
+            Array.isArray(c.source.urls) &&
+            isObj(c.online),
+        )
+      );
+  }
+  return false;
+}
+
+// ---- Speech input (SpeechRecognition is not in TypeScript's DOM types) ----
+type Recognition = {
+  lang: string;
+  interimResults: boolean;
+  continuous: boolean;
+  onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onerror: ((e: { error: string }) => void) | null;
+  onend: (() => void) | null;
+  start(): void;
+  stop(): void;
+};
+function recognitionCtor(): unknown {
+  if (typeof window === "undefined") return undefined;
+  return Reflect.get(window, "SpeechRecognition") ?? Reflect.get(window, "webkitSpeechRecognition");
+}
+const noopSubscribe = () => () => {};
+const hasSpeechInput = () => typeof recognitionCtor() === "function";
+
+export function InputForm({ footer }: { footer: ReactNode }) {
+  const [text, setText] = useState("");
+  const [history, setHistory] = useState<Msg[]>([]);
+  const [busy, setBusy] = useState(false);
+  const busyRef = useRef(false);
+  const [records, setRecords] = useState<StepRecord[]>([]);
+  const [response, setResponse] = useState<PipelineResponse | null>(null);
+  const [replyId, setReplyId] = useState(0);
+  const [status, setStatus] = useState("");
+  const [alertText, setAlertText] = useState("");
+  const [emptyMsg, setEmptyMsg] = useState("");
+  const [fallback, setFallback] = useState(false);
+  const [listening, setListening] = useState(false);
+  const textRef = useRef<HTMLTextAreaElement>(null);
+  const firstServiceRef = useRef<HTMLButtonElement>(null);
+  const recRef = useRef<Recognition | null>(null);
+  const voiceOk = useSyncExternalStore(noopSubscribe, hasSpeechInput, () => false);
+
+  useEffect(() => {
+    if (fallback) firstServiceRef.current?.focus();
+  }, [fallback]);
+  useEffect(() => () => recRef.current?.stop(), []);
+
+  async function send(messages: Msg[], opts: { serviceId?: ServiceId; clearText?: boolean }) {
+    if (busyRef.current) return;
+    busyRef.current = true;
+    recRef.current?.stop();
+    setBusy(true);
+    setRecords([]);
+    setResponse(null);
+    setAlertText("");
+    setEmptyMsg("");
+    setFallback(false);
+    setStatus("กำลังคิด…");
+    const sentText = opts.clearText ? text : "";
+    const fail = (message: string, showMenu: boolean) => {
+      setAlertText(message);
+      setStatus("");
+      setFallback(showMenu);
+      if (sentText) setText((t) => t || sentText); // text was cleared on accept; put it back
+    };
+    try {
+      const res = await fetch("/api/pipeline", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages, ...(opts.serviceId ? { serviceId: opts.serviceId } : {}) }),
+      });
+      if (res.status === 429) return fail(MSG_429, false);
+      if (res.status === 400) {
+        const body: unknown = await res.json().catch(() => null);
+        const msg = isObj(body) && isObj(body.error) && typeof body.error.message === "string" ? body.error.message : null;
+        return fail(msg ?? "ข้อความนี้ส่งไม่ได้ ลองแก้ข้อความแล้วส่งอีกครั้ง", false);
+      }
+      if (!res.ok || !res.body) return fail(MSG_SLOW, true);
+      if (opts.clearText) setText(""); // server accepted the request
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buf = "";
+      // an object, so TypeScript does not narrow the fields to null across the closure
+      const got: { final: PipelineResponse | null; failedStep: StepRecord | null } = { final: null, failedStep: null };
+      const handle = (line: string) => {
+        if (!line.trim()) return;
+        let parsed: unknown;
+        try {
+          parsed = JSON.parse(line);
+        } catch {
+          return;
+        }
+        if (!isStreamLine(parsed)) return;
+        if (parsed.type === "step") {
+          const rec = parsed.record;
+          setRecords((prev) => [...prev, rec]);
+          if (!rec.ok) got.failedStep = rec;
+        } else {
+          got.final = parsed.response;
+        }
+      };
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buf += decoder.decode(value, { stream: true });
+        const lines = buf.split("\n");
+        buf = lines.pop() ?? "";
+        lines.forEach(handle);
+      }
+      handle(buf + decoder.decode());
+
+      const failed = got.failedStep;
+      if (failed) {
+        return fail(`ขั้น “${STEP_TITLES[failed.name]}” ไม่สำเร็จ ผลของขั้นก่อนหน้ายังอยู่ด้านบน ลองส่งอีกครั้ง หรือเลือกเรื่องจากปุ่มได้เลย`, true);
+      }
+      const reply = got.final;
+      if (!reply) return fail(MSG_SLOW, true);
+
+      setResponse(reply);
+      setReplyId((n) => n + 1);
+      if (reply.kind === "question") {
+        setHistory([...messages, { role: "assistant" as const, content: reply.question }].slice(-MAX_MESSAGES));
+        setStatus(reply.question);
+      } else if (reply.kind === "plan") {
+        setHistory([]);
+        const n = (reply.cards.find((c) => c.role === "main") ?? reply.cards[0])?.steps.length ?? 0;
+        setStatus(`ได้แผนแล้ว มี ${n} ขั้น`);
+      } else if (reply.kind === "emergency") {
+        setHistory([]);
+        setStatus("");
+        setAlertText("ถ้าอยู่ในอันตราย โทร 191 ตอนนี้");
+      } else {
+        setHistory(messages);
+        setStatus("ยังไม่รองรับเรื่องนี้ ดูเบอร์โทรที่แสดงให้ได้เลย");
+      }
+    } catch (err) {
+      console.error("pipeline request failed", err);
+      fail(MSG_NETWORK, true);
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
+  }
+
+  function submitText() {
+    if (busyRef.current) return;
+    const content = text.trim();
+    if (!content) {
+      setEmptyMsg("ยังไม่ได้พิมพ์อะไร เล่าเรื่องที่เกิดขึ้นสั้น ๆ หรือกดปุ่มเรื่องที่ต้องการ");
+      textRef.current?.focus();
+      return;
+    }
+    void send([...history, { role: "user" as const, content }].slice(-MAX_MESSAGES), { clearText: true });
+  }
+
+  function chooseOption(option: string) {
+    void send([...history, { role: "user" as const, content: option.slice(0, MAX_TEXT) }].slice(-MAX_MESSAGES), {});
+  }
+
+  function pickService(s: { id: ServiceId; label: string }) {
+    if (busyRef.current) return;
+    void send([{ role: "user", content: s.label }], { serviceId: s.id });
+  }
+
+  function toggleVoice() {
+    if (listening) {
+      recRef.current?.stop();
+      return;
+    }
+    const Ctor = recognitionCtor();
+    if (typeof Ctor !== "function") return;
+    try {
+      const rec: Recognition = Reflect.construct(Ctor, []);
+      rec.lang = "th-TH";
+      rec.interimResults = false;
+      rec.continuous = false;
+      rec.onresult = (e) => {
+        const said = Array.from(e.results, (r) => r[0]?.transcript ?? "").join(" ").trim();
+        if (said) setText((t) => `${t}${t && !t.endsWith(" ") ? " " : ""}${said}`.slice(0, MAX_TEXT));
+      };
+      rec.onerror = (e) => {
+        setAlertText(
+          e.error === "not-allowed" || e.error === "service-not-allowed"
+            ? "ใช้ไมโครโฟนไม่ได้ เพราะยังไม่ได้อนุญาต พิมพ์แทนได้เลย"
+            : e.error === "no-speech"
+              ? "ไม่ได้ยินเสียง ลองพูดอีกครั้ง หรือพิมพ์แทนได้เลย"
+              : "ฟังเสียงไม่สำเร็จ พิมพ์แทนหรือกดปุ่มเรื่องที่ต้องการได้เลย",
+        );
+      };
+      rec.onend = () => {
+        setListening(false);
+        setStatus("");
+      };
+      recRef.current = rec;
+      setAlertText("");
+      rec.start();
+      setListening(true);
+      setStatus("กำลังฟัง… กดอีกครั้งเพื่อหยุด");
+    } catch (err) {
+      console.error("speech start failed", err);
+      setAlertText("ฟังเสียงไม่สำเร็จ พิมพ์แทนหรือกดปุ่มเรื่องที่ต้องการได้เลย");
+    }
+  }
+
+  const latestVerified =
+    response?.kind === "plan" ? response.cards.map((c) => c.source.lastVerified).sort().at(-1) : undefined;
+
+  return (
+    <>
+      <section aria-labelledby="input-h" className="grid gap-4">
+        <h2 id="input-h" className="t-h2">
+          เล่าเรื่องที่เกิดขึ้น
+        </h2>
+        <form
+          className="grid gap-3"
+          noValidate
+          onSubmit={(e) => {
+            e.preventDefault();
+            submitText();
+          }}
+        >
+          <label htmlFor="msg" className="t-body-lg font-semibold">
+            เล่าเรื่องของคุณ
+          </label>
+          <p id="msg-hint" className="t-small text-muted">
+            พิมพ์สั้น ๆ ไม่เกิน {MAX_TEXT} ตัวอักษร เช่น ของหาย บัตรหาย หรือโดนหลอก
+          </p>
+          <textarea
+            id="msg"
+            ref={textRef}
+            className="field"
+            rows={3}
+            maxLength={MAX_TEXT}
+            value={text}
+            onChange={(e) => {
+              setText(e.target.value);
+              if (emptyMsg) setEmptyMsg("");
+            }}
+            aria-describedby={emptyMsg ? "msg-hint msg-empty" : "msg-hint"}
+            aria-invalid={emptyMsg ? true : undefined}
+          />
+          {emptyMsg ? (
+            <p id="msg-empty" className="font-semibold text-danger-ink">
+              <span aria-hidden="true">✕ </span>
+              {emptyMsg}
+            </p>
+          ) : null}
+          <div className="stack">
+            <button
+              type="submit"
+              className="btn btn-primary m-press"
+              aria-disabled={busy}
+              onClick={(e) => {
+                if (busy) e.preventDefault();
+              }}
+            >
+              {busy ? "กำลังทำงาน…" : "ส่งเรื่องนี้"}
+            </button>
+            {voiceOk ? (
+              <button type="button" className="btn m-press m-hover" aria-pressed={listening} onClick={toggleVoice}>
+                {listening ? "หยุดฟัง" : "พูดแทนพิมพ์"}
+              </button>
+            ) : null}
+          </div>
+          {voiceOk ? (
+            <p className="t-small text-muted">
+              เสียงที่พูดจะถูกส่งไปให้บริการแปลงเสียงเป็นข้อความของเบราว์เซอร์ก่อน แล้วข้อความจะขึ้นในช่องด้านบนให้แก้ได้ ยังไม่ส่งจนกว่าคุณจะกด “ส่งเรื่องนี้”
+            </p>
+          ) : null}
+        </form>
+
+        <div>
+          <h3 className="t-body-lg font-semibold">ลองใช้ตัวอย่าง</h3>
+          <ul className="stack mt-1">
+            {EXAMPLES.map((ex) => (
+              <li key={ex}>
+                <button
+                  type="button"
+                  className="btn m-press m-hover"
+                  onClick={() => {
+                    setText(ex);
+                    setEmptyMsg("");
+                    textRef.current?.focus();
+                  }}
+                >
+                  {ex}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <nav aria-labelledby="services-h">
+          <h3 id="services-h" className="t-body-lg font-semibold">
+            {fallback ? "เลือกเรื่องจากปุ่มได้เลย" : "หรือเลือกเรื่องจากปุ่ม"}
+          </h3>
+          <ul className="mt-1 grid gap-[var(--target-gap)] sm:grid-cols-2">
+            {SERVICES.map((s, i) => (
+              <li key={s.id}>
+                <button
+                  ref={i === 0 ? firstServiceRef : undefined}
+                  type="button"
+                  className="btn m-press m-hover w-full"
+                  aria-disabled={busy}
+                  onClick={() => pickService(s)}
+                >
+                  {s.label}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div
+          role="alert"
+          className={alertText ? "rounded-[var(--radius-control)] border-2 border-danger-ink p-4 font-semibold" : undefined}
+        >
+          {alertText}
+        </div>
+      </section>
+
+      <section aria-labelledby="trace-h" className="grid gap-4">
+        <h2 id="trace-h" className="t-h2">
+          ขั้นตอนที่ระบบทำ
+        </h2>
+        <StepTrace records={records} loading={busy} />
+      </section>
+
+      <ResultPanel key={replyId} response={response} busy={busy} onChoose={chooseOption} />
+
+      <p role="status" className="sr-only">
+        {status}
+      </p>
+
+      <footer className="t-small text-muted border-t border-line pt-4">
+        {footer}
+        {latestVerified ? <p>ข้อมูลหน่วยงานตรวจล่าสุดเมื่อ {formatThaiDate(latestVerified)}</p> : null}
+      </footer>
+    </>
+  );
+}
