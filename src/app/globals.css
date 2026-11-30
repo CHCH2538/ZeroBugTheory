@@ -30,3 +30,40 @@
   --color-warn-ink: var(--warn-ink);
   --color-danger-ink: var(--danger-ink);
 }
+
+/* ---- Controls shared by the pipeline components. Token colours only. ---- */
+.surface { padding: var(--space-4); }
+@media (min-width: 640px) { .surface { padding: var(--card-padding); } }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  min-height: var(--target-min); min-width: var(--target-min); padding: var(--space-2) var(--space-4);
+  border: 2px solid var(--line-strong); border-radius: var(--radius-control);
+  background: var(--field); color: var(--ink);
+  font-size: var(--text-body); font-weight: var(--weight-semibold); line-height: 1.4;
+  text-align: center; text-decoration: none; cursor: pointer;
+}
+.btn[aria-disabled="true"] { cursor: not-allowed; border-style: dashed; }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn-big { min-height: 4rem; font-size: var(--text-h3); }
+.surface .btn { background: transparent; color: var(--on-surface); border-color: var(--line-on-surface-strong); }
+.surface .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.link { display: inline-flex; align-items: center; min-height: var(--target-min); color: var(--accent-ink); text-decoration: underline; }
+.surface .link { color: var(--accent); }
+.field {
+  width: 100%; min-height: var(--target-min); padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--line-strong); border-radius: var(--radius-control);
+  background: var(--field); color: var(--ink); font: inherit;
+}
+.surface .field { background: var(--surface); color: var(--on-surface); border-color: var(--line-on-surface-strong); }
+.row-target { display: flex; align-items: flex-start; gap: var(--space-3); min-height: var(--target-min); padding: var(--space-2) 0; }
+.row-target input[type="checkbox"] { flex: none; width: 1.5rem; height: 1.5rem; margin-top: 0.25rem; accent-color: var(--accent); }
+.stack { display: flex; flex-wrap: wrap; gap: var(--target-gap); }
+
+/* ---- Page frame: one column, readable at 320px and 400% zoom ---- */
+.page {
+  display: grid; gap: var(--space-8); align-content: start;
+  width: 100%; max-width: var(--content-max); margin-inline: auto;
+  padding: var(--space-4);
+}
+@media (min-width: 640px) { .page { padding: var(--space-8) var(--space-6); } }
+.page, .page * { overflow-wrap: anywhere; }
