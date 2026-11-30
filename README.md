@@ -1,9 +1,12 @@
 # ZeroBugTheory
-Bangkok Flow: a single-page Thai chat app. A resident describes a government-service problem in one sentence (typed or spoken). The app picks the service, asks at most two sorting questions, and returns a checklist with sources, the nearest offices, and link buttons for navigation, calendar and LINE sharing. It is built for older users, screen reader and keyboard users, and caregivers (WCAG 2.2 AA floor).
+Bangkok Flow (shown on the page as "ที่เดียว"): a single-page, mobile-first Thai chat app. A resident describes a government-service problem in one sentence, or taps one of three suggestion cards. The app picks the service, asks at most two sorting questions, and returns a checklist with sources, the nearest offices, and link buttons for navigation, calendar and LINE sharing. It is built for older users, screen reader and keyboard users, and caregivers (WCAG 2.2 AA floor).
+
+Production URL: https://zerobugtheory.vercel.app
 
 ## Status
-- Built and deployed: chat UI, `POST /api/pipeline` (streams each step), `POST /api/transcribe` (voice), catalog loaded in Supabase, nearest offices, LINE share, read aloud, emergency panel, fallback menu.
-- Cut: calendar button (F7), if it is not on the page.
+- Built: chat page with suggestion cards (police report for theft, lost ID card, online fraud), `POST /api/pipeline` (streams each step), visible step trace, checklist card with sources, next service, nearest offices with navigate link, add to calendar (Google Calendar link), send to LINE, read aloud, text size control (A-, A, A+), emergency panel (191, 1669), fallback menu of all six services.
+- Hidden: the voice input button. `POST /api/transcribe` still exists; the switch is a `shortcut:` comment in `src/components/pipeline/input-form.tsx`.
+- Not cut: nothing from the cut order (F7, F4, A2, D3) has been removed.
 
 ## How it works
 
@@ -29,7 +32,19 @@ npm run dev
 
 Copy `.env.example` to `.env.local` and fill in the values first. The app is then at `http://localhost:3000`.
 
-Environment variables (names only; values go in `.env.local` and Vercel): `AI_PROVIDER` (must be `bedrock`), `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `BEDROCK_MODEL_ID`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `OPENAI_API_KEY` and `GPT_VOICE_MODEL` (OpenAI speech to text for the voice button; checked only when it is used). `VERCEL_OIDC_TOKEN` is set by Vercel (`vercel env pull`) and the app does not read it. `GOOGLE_MAPS_SERVER_KEY` is used only by `scripts/geocode.mjs`.
+Database setup (once): apply the SQL in `supabase/migrations/`, then load `data/` into the catalog tables. The script prints row counts only.
+
+```bash
+node --env-file=.env.local scripts/load-catalog.mjs
+```
+
+Self-check of the pure helpers (distance, travel time, links, LINE text cut, number masking, staleness, item ids):
+
+```bash
+node --experimental-strip-types scripts/selfcheck.ts
+```
+
+Environment variables (names only; values go in `.env.local` and Vercel): `AI_PROVIDER` (must be `bedrock`), `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `BEDROCK_MODEL_ID`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `OPENAI_API_KEY` and `GPT_VOICE_MODEL` (OpenAI speech to text for the voice button; checked only when it is used). `VERCEL_OIDC_TOKEN` is set by Vercel (`vercel env pull`) and the app does not read it. `GOOGLE_MAPS_SERVER_KEY` is used only by `bangkok-flow-catalog/scripts/geocode.mjs`.
 
 ## Stack
 
@@ -54,7 +69,7 @@ Environment variables (names only; values go in `.env.local` and Vercel): `AI_PR
 Declared here as the rules require. None of it contains AI logic or AI output.
 
 - **Scaffold:** the unmodified `create-next-app` project, plus font loading and CSS imports in `src/app/layout.tsx` and `src/app/globals.css`, and a placeholder `src/app/page.tsx`.
-- **Libraries installed:** `@supabase/supabase-js`, `@aws-sdk/client-bedrock-runtime`, `zod`, `server-only`. No code calls them yet.
+- **Libraries installed:** `@supabase/supabase-js`, `@aws-sdk/client-bedrock-runtime`, `zod`, `server-only`. No code called them before the event.
 - **Design:** `design/tokens.css`, `design/motion.css`, `design/DESIGN.md`. Token values adapted from the "Quantum Systems" template by Meng To.
 - **Agent guidance:** the Kiro skills and steering files under `.kiro/`, including the `inclusive-design` skill (WCAG 2.2 AA floor, universal and inclusive design) and its token contrast check. Sources and licences are listed in `.kiro/CREDITS.md`.
 - **Lint:** `eslint.config.mjs` turns on the full recommended rule set of `eslint-plugin-jsx-a11y` (already installed with `eslint-config-next`).
@@ -62,8 +77,6 @@ Declared here as the rules require. None of it contains AI logic or AI output.
 - **Hosting setup:** the Vercel project was created and linked, one environment variable was added, and the rate-limit rule was staged. Nothing was deployed before the event.
 
 ## Data sources
-Production URL: https://zerobugtheory.vercel.app
-
 All datasets come from `bangkok-flow-catalog/` (compiled 2026-11-25, copied unchanged into `data/` on 2026-11-30). Every service has `verified_level: secondary_sources`: the facts come from news and articles that cite the agencies, not from the agencies' own notices. The app says this in its footer. `last_verified` is the date a row was last checked; the app shows "ควรโทรยืนยัน" when it is more than 90 days old.
 
 | File in `data/` | Content | Source |
