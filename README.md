@@ -2,13 +2,20 @@
 Bangkok Flow: a single-page Thai chat app. A resident describes a government-service problem in one sentence (typed or spoken). The app picks the service, asks at most two sorting questions, and returns a checklist with sources, the nearest offices, and link buttons for navigation, calendar and LINE sharing. It is built for older users, screen reader and keyboard users, and caregivers (WCAG 2.2 AA floor).
 
 ## Status
-- Done: scaffold, design tokens, minimal Thai page deployed to Vercel, specs (`.kiro/specs/bangkok-flow-mvp/`), prepared service catalog.
-- Not built yet: the AI pipeline, `POST /api/pipeline`, catalog loading into Supabase, the chat UI.
-- This section is updated as tasks finish.
+- Built and deployed: chat UI, `POST /api/pipeline` (streams each step), `POST /api/transcribe` (voice), catalog loaded in Supabase, nearest offices, LINE share, read aloud, emergency panel, fallback menu.
+- Cut: calendar button (F7), if it is not on the page.
 
 ## How it works
 
-> Fill in on the day: the AI pipeline, step by step, and what each step passes to the next.
+`POST /api/pipeline` runs five steps and streams each step's result to the page as it finishes (the step trace on screen shows them):
+
+1. **pre_process** (code): trims text, masks long number runs, checks emergency words. An emergency skips the rest and shows 191 and 1669.
+2. **understand** (Bedrock call 1): picks one service and condition, or asks one sorting question (at most two). The user's text is treated as data.
+3. **retrieve** (Supabase): reads that service's documents, steps, fee, source, hotlines and offices. No model.
+4. **plan** (Bedrock call 2): orders the retrieved steps and cites their item ids. It cannot add facts.
+5. **post_process** (code): drops any step with an unknown item id, formats fee and labels, builds the read-aloud and LINE text.
+
+Distances are computed in the browser from the user's chosen location; the location is not sent to the server.
 
 ## Run it
 
@@ -27,7 +34,7 @@ Environment variables (names only; values go in `.env.local` and Vercel): `AI_PR
 ## Stack
 
 - **App:** Next.js 16 (App Router, TypeScript), Tailwind CSS 4
-- **Data:** Supabase (Postgres with pgvector)
+- **Data:** Supabase (Postgres, catalog tables; no vector search)
 - **Model:** Amazon Bedrock (Converse API) for Thai text and generation; OpenAI speech to text (`GPT_VOICE_MODEL`) for the voice button
 - **Hosting:** Vercel
 
