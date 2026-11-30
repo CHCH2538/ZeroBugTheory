@@ -1,11 +1,12 @@
 # ZeroBugTheory
-Bangkok Flow (shown on the page as "ที่เดียว"): a single-page, mobile-first Thai chat app. A resident describes a government-service problem in one sentence (typed or spoken), or taps one of three suggestion cards. The app picks the service, asks at most two sorting questions, and returns a checklist with sources, the nearest offices, and link buttons for navigation, calendar and LINE sharing. It is built for older users, screen reader and keyboard users, and caregivers (WCAG 2.2 AA floor).
+Bangkok Flow (shown on the page as "ที่เดียว"): a single-page, mobile-first Thai chat app. A resident describes a government-service problem in one typed sentence, or taps one of three suggestion cards. The app picks the service, asks at most two sorting questions, and returns a checklist with sources, the nearest offices, and link buttons for navigation, calendar and LINE sharing. It is built for older users, screen reader and keyboard users, and caregivers (WCAG 2.2 AA floor).
 
 Production URL: https://zerobugtheory.vercel.app
 
 ## Status
-- Built: chat page with a big speak button ("กดแล้วพูดเล่าเรื่อง", speech to text through `POST /api/transcribe`; the text is shown for checking and is never sent automatically), suggestion cards (police report for theft, lost ID card, online fraud), `POST /api/pipeline` (streams each step), visible step trace, checklist card with sources, next service, nearest offices with navigate link, add to calendar (Google Calendar link), send to LINE, read aloud, text size control (A-, A, A+), emergency panel (191, 1669), fallback menu of all six services.
-- Not cut: nothing from the cut order (F7, F4, A2, D3) has been removed.
+- Built: chat page with suggestion cards (police report for theft, lost ID card, online fraud), `POST /api/pipeline` (streams each step), visible step trace, checklist card with sources, next service, nearest offices with navigate link, add to calendar (Google Calendar link), send to LINE, text size control (A-, A, A+), emergency panel (191, 1669), fallback menu of all six services.
+- Cut on 30 November: speech input (A1) and read aloud (A2), with the `/api/transcribe` route. Typing, the suggestion cards and the screen reader path remain. Who this affects is recorded in `design/DESIGN.md`.
+- Kept from the cut order: calendar (F7), next service (F4) and D3.
 
 ## How it works
 
@@ -15,7 +16,7 @@ Production URL: https://zerobugtheory.vercel.app
 2. **understand** (Bedrock call 1): picks one service and condition, or asks one sorting question (at most two). The user's text is treated as data.
 3. **retrieve** (Supabase): reads that service's documents, steps, fee, source, hotlines and offices. No model.
 4. **plan** (Bedrock call 2): orders the retrieved steps and cites their item ids. It cannot add facts.
-5. **post_process** (code): drops any step with an unknown item id, formats fee and labels, builds the read-aloud and LINE text.
+5. **post_process** (code): drops any step with an unknown item id, formats fee and labels, builds the LINE text. It still builds a `speechText` field that the page no longer uses since read aloud was cut.
 
 Distances are computed in the browser from the user's chosen location; the location is not sent to the server.
 
@@ -43,7 +44,7 @@ Self-check of the pure helpers (distance, travel time, links, LINE text cut, num
 node --experimental-strip-types scripts/selfcheck.ts
 ```
 
-Environment variables (names only; values go in `.env.local` and Vercel): `AI_PROVIDER` (must be `bedrock`), `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `BEDROCK_MODEL_ID`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `OPENAI_API_KEY` and `GPT_VOICE_MODEL` (OpenAI speech to text for the voice button; checked only when it is used). `VERCEL_OIDC_TOKEN` is set by Vercel (`vercel env pull`) and the app does not read it. `GOOGLE_MAPS_SERVER_KEY` is used only by `bangkok-flow-catalog/scripts/geocode.mjs`.
+Environment variables (names only; values go in `.env.local` and Vercel): `AI_PROVIDER` (must be `bedrock`), `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `BEDROCK_MODEL_ID`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`. `OPENAI_API_KEY` and `GPT_VOICE_MODEL` are still listed in `.env.example` but the app no longer reads them (voice was cut). `VERCEL_OIDC_TOKEN` is set by Vercel (`vercel env pull`) and the app does not read it. `GOOGLE_MAPS_SERVER_KEY` is used only by `bangkok-flow-catalog/scripts/geocode.mjs`.
 
 ## Stack
 
@@ -64,7 +65,7 @@ Environment variables (names only; values go in `.env.local` and Vercel): `AI_PR
 The app was built spec-first in Kiro. The exported Kiro sessions are in `Kiro Session.zip` (one zip per session).
 
 - **AI pipeline:** Kiro wrote the requirements, design and task list in `.kiro/specs/bangkok-flow-mvp/`, then carried out the tasks in order: the Supabase schema and catalog load, the five pipeline steps (`src/lib/pipeline/steps/`), the two Bedrock calls with zod-validated tool output, the `runPipeline` wiring and the streaming `/api/pipeline` route. Most tasks are a separate commit (see `git log`).
-- **Page:** the step trace, checklist card, office list, LINE share, read aloud, emergency panel and fallback menu came from the same task list. The chat redesign ("ที่เดียว", new palette, text size control, speak button) has its own spec in `.kiro/specs/chat-ui-redesign/`.
+- **Page:** the step trace, checklist card, office list, LINE share, emergency panel and fallback menu came from the same task list. The chat redesign ("ที่เดียว", new palette, text size control) has its own spec in `.kiro/specs/chat-ui-redesign/`.
 - **Rules Kiro followed:** the steering files in `.kiro/steering/` (architecture, project rules, security floor, inclusive design) and the skills in `.kiro/skills/` (`backend`, `ui`, `inclusive-design`, `verify-before-done`).
 
 ## Prepared before the event
@@ -73,7 +74,7 @@ Declared here as the rules require. None of it contains AI logic or AI output.
 
 - **Scaffold:** the unmodified `create-next-app` project, plus font loading and CSS imports in `src/app/layout.tsx` and `src/app/globals.css`, and a placeholder `src/app/page.tsx`.
 - **Libraries installed:** `@supabase/supabase-js`, `@aws-sdk/client-bedrock-runtime`, `zod`, `server-only`. No code called them before the event.
-- **Design:** `design/tokens.css`, `design/motion.css`, `design/DESIGN.md`. Token values adapted from the "Quantum Systems" template by Meng To. During the event the colours were replaced with the cream and green chat palette; type, spacing, radius and motion tokens are unchanged. The six icons in `src/components/pipeline/icon.tsx` are copied from Lucide (ISC License), added during the event.
+- **Design:** `design/tokens.css`, `design/motion.css`, `design/DESIGN.md`. Token values adapted from the "Quantum Systems" template by Meng To. During the event the colours were replaced with the cream and green chat palette; type, spacing, radius and motion tokens are unchanged. The icons in `src/components/pipeline/icon.tsx` are copied from Lucide (ISC License), added during the event.
 - **Agent guidance:** the Kiro skills and steering files under `.kiro/`, including the `inclusive-design` skill (WCAG 2.2 AA floor, universal and inclusive design) and its token contrast check. Sources and licences are listed in `.kiro/CREDITS.md`.
 - **Lint:** `eslint.config.mjs` turns on the full recommended rule set of `eslint-plugin-jsx-a11y` (already installed with `eslint-config-next`).
 - **Config:** `.gitignore`, `.env.example`, `.vscode/settings.json`, and the security headers in `next.config.ts`.
