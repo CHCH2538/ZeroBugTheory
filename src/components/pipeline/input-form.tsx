@@ -64,7 +64,10 @@ function isStreamLine(v: unknown): v is StreamLine {
 // ---- Speech input: record in the browser, the server turns it into text (POST /api/transcribe) ----
 const MAX_RECORD_MS = 60_000; // keeps one upload well under the host's 4.5 MB cap
 const noopSubscribe = () => () => {};
+// shortcut: voice input hidden on request (button, consent hint, transcript note). Set true to bring it back; /api/transcribe still exists.
+const SPEECH_INPUT_ON = false;
 const hasSpeechInput = () =>
+  SPEECH_INPUT_ON &&
   typeof window !== "undefined" && typeof MediaRecorder === "function" && typeof navigator.mediaDevices?.getUserMedia === "function";
 type Voice = "idle" | "recording" | "transcribing";
 type Recording = { rec: MediaRecorder; stream: MediaStream; timer: number; keep: boolean };
