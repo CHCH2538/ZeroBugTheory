@@ -6,8 +6,10 @@ import {
   officeSchema,
   serviceLinkSchema,
   serviceRowSchema,
+  type Condition,
   type Hotline,
   type Office,
+  type ServiceLink,
   type ServiceRow,
 } from "@/lib/pipeline/schema";
 
@@ -31,9 +33,12 @@ export async function getHotlinesByNumbers(numbers: string[]): Promise<Hotline[]
   return z.array(hotlineSchema).parse(data);
 }
 
-// Next services (F4) linked from the chosen services; the caller filters by condition.
-export async function getNextServices(serviceIds: string[]) {
+// Next services (F4): links from the chosen services whose condition is null or among the given conditions.
+export async function getNextServices(serviceIds: string[], conditions: Condition[]): Promise<ServiceLink[]> {
   const { data, error } = await supabase.from("service_links").select("*").in("from_service_id", serviceIds);
   if (error) throw new Error(`service_links: ${error.message}`);
-  return z.array(serviceLinkSchema).parse(data);
+  return z
+    .array(serviceLinkSchema)
+    .parse(data)
+    .filter((l) => l.condition === null || conditions.includes(l.condition));
 }

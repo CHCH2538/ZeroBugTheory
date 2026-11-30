@@ -44,7 +44,9 @@ export const pipelineInputSchema = z.object({
 export type PipelineInput = z.infer<typeof pipelineInputSchema>;
 
 // ---------- Catalog rows (as stored in Supabase, snake_case like the data files) ----------
-const listItem = z.object({ item_id: z.string(), text: z.string() });
+// The load script stores Item_Ids as `item_id` inside the JSON arrays; parsing maps them to `itemId`.
+const toItemId = <T extends { item_id: string }>({ item_id, ...rest }: T) => ({ itemId: item_id, ...rest });
+const listItem = { item_id: z.string(), text: z.string() };
 export const serviceRowSchema = z.object({
   id: serviceIdSchema,
   name: z.string(),
@@ -60,9 +62,11 @@ export const serviceRowSchema = z.object({
   fee_thb: z.union([z.number(), z.object({ car: z.number(), motorcycle: z.number() })]).nullable(),
   fee_note: z.string().nullable(),
   deadline: z.string().nullable(),
-  pre_steps: z.array(listItem.extend({ condition: conditionSchema.nullable() })),
-  documents: z.array(listItem.extend({ required: z.boolean(), condition: conditionSchema.nullable() })),
-  steps: z.array(listItem),
+  pre_steps: z.array(z.object({ ...listItem, condition: conditionSchema.nullable() }).transform(toItemId)),
+  documents: z.array(
+    z.object({ ...listItem, required: z.boolean(), condition: conditionSchema.nullable() }).transform(toItemId),
+  ),
+  steps: z.array(z.object(listItem).transform(toItemId)),
   eligibility_rules: z
     .array(z.object({ condition: conditionSchema, text: z.string(), verify: z.boolean().optional() }))
     .nullable(),
@@ -101,6 +105,7 @@ export const serviceLinkSchema = z.object({
   to_service_id: serviceIdSchema,
   condition: conditionSchema.nullable(),
 });
+export type ServiceLink = z.infer<typeof serviceLinkSchema>;
 
 // ---------- Step outputs ----------
 export const preProcessOutputSchema = z.object({
