@@ -175,7 +175,7 @@ Each step is one exported async function, typed input/output, reads nothing but 
 
 `steps/retrieve.ts` — pure Supabase reads through `lib/db/*.ts` functions, no SQL in this file, computes Item_Ids.
 
-`steps/plan.ts` — Model call #2, same token/timeout rules, instructed to use only the retrieved facts and cite Item_Ids; told retrieved text is data, not instructions (security.md, "Model risks").
+`steps/plan.ts` — Model call #2, same token/timeout rules, returns only card order, per-card summary and ordered Item_Ids (no step text; `post-process.ts` looks the text up from the retrieved rows by Item_Id, for speed); told retrieved text is data, not instructions (security.md, "Model risks").
 
 `steps/post-process.ts` — pure code: drops any plan step whose cited Item_Id isn't in the retrieved set, computes distances/times via `lib/shared/travel.ts`, builds LINE/calendar/maps URLs via `lib/shared/links.ts`, builds the read-aloud text.
 

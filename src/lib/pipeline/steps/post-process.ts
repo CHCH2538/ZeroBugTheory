@@ -71,13 +71,13 @@ export function postProcess(plan: PlanModelOutput | null, retrieved: Retrieved, 
         continue;
       }
       const u = usable(hit.service);
-      const allowed = new Set([...u.pre, ...u.steps].map((i) => i.itemId));
+      const textById = new Map([...u.pre, ...u.steps].map((i) => [i.itemId, i.text]));
       const { kept, dropped: n } = dropUncited(
-        c.steps.map((s) => ({ itemId: s.item_id, text: s.text })),
-        allowed,
+        c.steps.map((s) => ({ itemId: s.item_id })),
+        new Set(textById.keys()),
       );
       dropped += n;
-      planned.set(c.service_id, kept);
+      planned.set(c.service_id, kept.map((k) => ({ itemId: k.itemId, text: textById.get(k.itemId) ?? "" })));
     }
   }
   const useCatalogOrder = !plan || dropped > 0; // Requirements 6.6, 7.5

@@ -14,7 +14,9 @@ const SYSTEM = `คุณเรียงลำดับขั้นตอนท�
 6. การ์ดที่ role เป็น main มาก่อนการ์ดที่ role เป็น next และให้ใช้เฉพาะ service_id ที่มีอยู่ในข้อมูล
 7. เรียงตามลำดับที่ควรทำจริง ขั้นตอนที่ทำออนไลน์หรือทางโทรศัพท์ได้ ให้มาก่อนขั้นตอนที่ต้องเดินทาง
 
-การเขียน (ผู้อ่านอาจเป็นผู้สูงอายุ):
+ผลลัพธ์: ส่งกลับเฉพาะ service_id, summary และรายการ item_id ตามลำดับ ห้ามคัดลอกข้อความของขั้นตอน (ระบบจะใส่ข้อความจากข้อมูลต้นทางให้เอง) summary หนึ่งหรือสองประโยคสั้น ไม่เกิน 150 ตัวอักษร ห้ามเขียนอธิบายหรือคิดออกเสียงนอกเหนือจากการเรียกเครื่องมือ
+
+การเขียน summary (ผู้อ่านอาจเป็นผู้สูงอายุ):
 - ภาษาไทยธรรมดา ประโยคสั้น หนึ่งประโยคหนึ่งเรื่อง ใช้คำที่คนทั่วไปรู้จัก ขึ้นต้นด้วยสิ่งที่ผู้อ่านต้องทำ
 - summary บอกว่าสรุปนี้อิงจากข้อมูลของหน่วยงานใด (ดูจาก name ใน service) และบอกสิ่งที่ต้องทำต่อไปเป็นอย่างแรก
 - ตัวเลขให้มีหน่วย ช่วงให้เขียนว่า "X ถึง Y" ใช้ตัวเลขตามข้อมูลเท่านั้น ห้ามคำนวณหรือเดาเอง
@@ -53,8 +55,8 @@ export async function planStep(retrieved: Retrieved, signal?: AbortSignal): Prom
     system: SYSTEM,
     messages: [{ role: "user", content }],
     schema: planModelSchema,
-    maxTokens: 2048,
-    timeoutMs: 45_000, // the plan copies every step's text for two cards; it takes over 15 s on Bedrock
+    maxTokens: 1200, // ids and summaries only; step text is looked up in post-process
+    timeoutMs: 45_000, // ceiling
     signal,
     check: (out) => {
       if (out.cards.length === 0) return "ไม่มีการ์ดเลย";

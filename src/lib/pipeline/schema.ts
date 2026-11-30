@@ -152,7 +152,7 @@ export const planModelSchema = z.object({
     z.object({
       service_id: serviceIdSchema,
       summary: z.string().max(200),
-      steps: z.array(z.object({ item_id: z.string(), text: z.string().max(200) })).max(12),
+      steps: z.array(z.object({ item_id: z.string() })).max(12), // ordering only; post-process looks the text up by id
     }),
   ),
 });
