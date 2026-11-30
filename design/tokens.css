@@ -45,14 +45,16 @@
   --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace; /* [source] */
 
   /* ---- Type scale ---- */
-  --text-display: clamp(40px, 6vw, 64px); /* [source] 64px, made fluid */
-  --text-h1: 40px;            /* [derived] */
-  --text-h2: 28px;            /* [derived] */
-  --text-h3: 20px;            /* [derived] */
-  --text-body-lg: 18px;       /* [derived] main result text */
-  --text-body: 16px;          /* [source] body-md */
-  --text-small: 14px;         /* [derived] */
-  --text-label: 12px;         /* [source] label-md */
+  /* rem, so the user's browser text-size setting applies. 1rem = 16px at the default setting. */
+  /* The display size mixes rem and vw so it still grows with zoom (WCAG F94). */
+  --text-display: clamp(2.5rem, 1.75rem + 3vw, 4rem); /* [source] 64px, made fluid */
+  --text-h1: 2.5rem;          /* [derived] 40px */
+  --text-h2: 1.75rem;         /* [derived] 28px */
+  --text-h3: 1.25rem;         /* [derived] 20px */
+  --text-body-lg: 1.125rem;   /* [derived] 18px, main result text */
+  --text-body: 1rem;          /* [source] body-md, 16px */
+  --text-small: 0.875rem;     /* [derived] 14px */
+  --text-label: 0.75rem;      /* [source] label-md, 12px. Latin metadata only, never the only place a fact appears */
 
   --weight-regular: 400;      /* [source] body */
   --weight-medium: 500;       /* [source] display */
@@ -148,4 +150,10 @@ html {
 /* Reduced motion: fades stay, movement goes. motion.css switches off the rest. */
 @media (prefers-reduced-motion: reduce) {
   :root { --enter-distance: 0px; }
+}
+
+/* Forced colours (Windows contrast themes) drop backgrounds and shadows, so dark panels would lose their edge.
+   A system-colour border keeps each panel visible. Status text keeps meaning through its icon and word. */
+@media (forced-colors: active) {
+  .surface { border: 1px solid CanvasText; }
 }

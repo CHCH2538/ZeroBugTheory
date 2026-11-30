@@ -14,6 +14,8 @@ Read the reference that matches the task **before** writing code. Read only the 
 | A deploy, an environment variable, a server route or function, an error on the deployed site | `references/vercel-deploy.md` |
 | Anything that accepts input, handles an upload, fetches a URL, builds a prompt from outside text, or changes headers or config | `references/security.md` |
 
+A prompt whose output the resident reads also follows the `inclusive-design` skill (plain Thai, no guesses about the person, dialect never lowers severity).
+
 A task that touches two areas reads both. A new pipeline step that queries the database reads the first two. The route handler and every step that puts user or database text into a prompt also read `references/security.md`.
 
 ## Rules that hold everywhere

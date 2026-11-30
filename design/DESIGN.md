@@ -26,7 +26,8 @@ A light grey page carrying near-black panels, with one hot orange accent. Type i
 
 - One accent. Orange marks the single main action and the step that is running. Do not use it for decoration.
 - `--accent` and `--danger` are close in hue. A failed state always carries an icon and a word, never colour alone.
-- Do not add colours. If a new role is needed, add a token to `tokens.css` first and check its contrast.
+- Do not add colours. If a new role is needed, add a token to `tokens.css` first, add the pairing to `.kiro/skills/inclusive-design/scripts/contrast.mjs`, and run it.
+- Under forced colours (Windows contrast themes) backgrounds and shadows are replaced. `tokens.css` gives `.surface` a system-colour border so panels keep their edge.
 
 ## Type rules
 
@@ -42,6 +43,7 @@ A light grey page carrying near-black panels, with one hot orange accent. Type i
 - Put `lang="en"` on a Latin-only display line to get the tight 1.04 leading.
 - Thai labels use the sans family automatically. JetBrains Mono has no Thai glyphs.
 - No letter-spacing on Thai. No all-caps styling.
+- Type sizes are in `rem`, so the user's browser text-size setting applies. Do not write px font sizes in components.
 
 The three families are loaded with `next/font/google` in `src/app/layout.tsx`: Inter, IBM Plex Sans Thai (400, 500, 600) and JetBrains Mono.
 

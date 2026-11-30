@@ -33,6 +33,7 @@ Prototype for a live demo, built in under 3 hours. Write the minimum code that m
 - No auth, no test suites, no extra docs unless asked. Do not add features that were not asked for.
 - Show each AI step's intermediate result on screen.
 - Show the user a friendly message for empty, invalid or failed input. Never show a raw error.
+- Accessibility floor: WCAG 2.2 AA, never traded for speed. Rules in `inclusive-design.md` and the `inclusive-design` skill.
 
 ## Security floor (never traded for speed)
 
@@ -68,12 +69,15 @@ Also:
 
 ## Skills
 
-- Any screen, component, style, animation or interface copy: `ui`.
+- Any screen, component, style, animation or interface copy: `ui` and `inclusive-design`.
+- Any spec (requirements, design, tasks), or a prompt whose output the user reads: also `inclusive-design`.
 - Any model call, prompt, embedding, SQL, data load, server route, environment variable or deploy: `backend`.
 - Before reporting anything as done: `verify-before-done`.
 
 In a spec, this applies too:
 
 - When writing `design.md`, follow `architecture.md` for every file path.
-- When writing `tasks.md`, end each task with the skill it needs, for example "Skill: backend" or "Skill: ui", and make the last task "Run the `verify-before-done` skill and report".
+- When writing `requirements.md`, include the "Inclusive use" requirement from the `inclusive-design` skill.
+- When writing `design.md`, include its "Accessibility and inclusion" section.
+- When writing `tasks.md`, end each task with the skill it needs, for example "Skill: backend" or "Skill: ui, inclusive-design", and make the last task "Run the `verify-before-done` skill and report".
 - When executing a task, load the skill it names before writing code.

@@ -79,6 +79,7 @@
    tokens.css sets --enter-distance to 0, so enter, reveal, stagger and exit become plain fades. ---- */
 @media (prefers-reduced-motion: reduce) {
   .m-shake { animation: none; }
+  .m-spin { animation: none; }   /* the running state is still shown by its word and by m-pulse */
   .m-skeleton { animation: m-enter var(--dur-fast) var(--ease-out) 150ms both; }
   .m-press:active { transform: none; }
   .m-expand { transition: none; }

@@ -59,7 +59,11 @@ grep -rLE "server-only" src/lib/ai src/lib/db src/lib/pipeline 2>/dev/null | hea
 
 Open the page at 1280px and at 375px. Text does not overflow, the step rows are readable, focus is visible.
 
-## 5. Report
+## 5. Accessibility
+
+Run the automated block in `.kiro/skills/inclusive-design/references/testing.md` (contrast script, `npx eslint src`, the greps). Then the keyboard, screen reader and zoom passes if a browser tool or a person is available; otherwise write "not run" with the reason.
+
+## 6. Report
 
 Use exactly this shape, with real results:
 
@@ -71,6 +75,10 @@ Bad input:  pass | fail
 Integrity:  clean | <hits>
 Security:   clean | <hits>
 Screen:     pass | fail
+A11y auto:  pass | fail (<which check>)
+A11y keys:  pass | fail | not run (<why>)
+A11y SR:    pass | fail | not run (<why>)
+A11y zoom:  pass | fail | not run (<why>)
 ```
 
 For every fail, paste the failing output. Do not write "should work".

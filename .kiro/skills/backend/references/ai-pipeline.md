@@ -77,6 +77,9 @@ Instead:
 - Thai input stays verbatim. Do not translate before embedding; use a multilingual embedding model.
 - Say which language each output is in: Thai for the resident, and whatever the team chose for staff.
 - Tell the model to answer `"unknown"` when the input does not show the answer.
+- Text the resident reads is interface copy: plain Thai, short sentences, common words, units on numbers, ranges as "X ถึง Y", and what they can do next. Rules in the `inclusive-design` skill, `references/patterns.md`, "Copy, including the AI's words".
+- Describe the problem, never the person. No guesses about age, gender, ethnicity, disability or income from the photo or the writing style.
+- Dialect, typos, mixed Thai and English, and non-Thai input are normal. Say in the prompt that they must not lower severity or priority.
 
 ## Embeddings and retrieval
 

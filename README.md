@@ -41,7 +41,8 @@ Declared here as the rules require. None of it contains AI logic or AI output.
 - **Scaffold:** the unmodified `create-next-app` project, plus font loading and CSS imports in `src/app/layout.tsx` and `src/app/globals.css`, and a placeholder `src/app/page.tsx`.
 - **Libraries installed:** `@supabase/supabase-js`, `@anthropic-ai/sdk`, `zod`, `server-only`. No code calls them yet.
 - **Design:** `design/tokens.css`, `design/motion.css`, `design/DESIGN.md`. Token values adapted from the "Quantum Systems" template by Meng To.
-- **Agent guidance:** the Kiro skills and steering files under `.kiro/`. Sources and licences are listed in `.kiro/CREDITS.md`.
+- **Agent guidance:** the Kiro skills and steering files under `.kiro/`, including the `inclusive-design` skill (WCAG 2.2 AA floor, universal and inclusive design) and its token contrast check. Sources and licences are listed in `.kiro/CREDITS.md`.
+- **Lint:** `eslint.config.mjs` turns on the full recommended rule set of `eslint-plugin-jsx-a11y` (already installed with `eslint-config-next`).
 - **Config:** `.gitignore`, `.env.example`, `.vscode/settings.json`, and the security headers in `next.config.ts`.
 - **Hosting setup:** the Vercel project was created and linked, one environment variable was added, and the rate-limit rule was staged. Nothing was deployed before the event.
 

@@ -10,6 +10,7 @@ The build checklist for every screen in this app: layout, type, states, input an
 ## Order of work
 
 1. Read `design/DESIGN.md` and `design/tokens.css`. The palette, typefaces, spacing and radius are already decided there. Do not pick new ones.
+   Load the `inclusive-design` skill too. It sets the accessibility floor (WCAG 2.2 AA) and the markup for forms, the step trace and announcements. Where the two skills differ on accessibility, `inclusive-design` wins.
 2. Import `design/tokens.css` once in the global stylesheet. Components use its variables only, never raw hex or one-off pixel values.
 3. Build the one screen. Then check it in the browser and fix the worst three things.
 
@@ -26,7 +27,7 @@ All tokens are CSS custom properties in `design/tokens.css`. The ones used most:
 - Space `--space-1` to `--space-12`, radius `--radius-card`, `--radius-control`, `--radius-pill`.
 - Type roles: classes `t-display`, `t-h1`, `t-h2`, `t-h3`, `t-body-lg`, `t-small`, `t-label`.
 
-A new colour or size means adding a token there first, with a contrast of at least 4.5:1 for text.
+A new colour or size means adding a token there first, with a contrast of at least 4.5:1 for text (3:1 for borders, icons and focus rings), and a row in `.kiro/skills/inclusive-design/scripts/contrast.mjs`. Run that script; it must pass.
 
 ## Thai text
 
@@ -57,7 +58,8 @@ Every AI step is a visible row:
 - A plain-language name ("Read the photo"), not a function name.
 - State: waiting, running, done, failed.
 - Elapsed time, from real timestamps.
-- Its real output, collapsible, for example the category and severity it extracted.
+- Its real output, collapsible, for example the category and severity it extracted. Shown as labelled plain text, not raw JSON. Collapsed output is `inert`.
+- Each finished or failed step is announced to screen readers through the page's status or alert region (`inclusive-design` skill).
 
 Rows update as steps really finish. Never animate progress on a timer and never show a result the server did not return.
 
@@ -66,16 +68,16 @@ Rows update as steps really finish. Never animate progress on a timer and never 
 Every surface that waits on the server has all five:
 
 - **Empty:** says what to do. Offer two example inputs the user can load. Example inputs are fine; example outputs are not.
-- **Loading:** step rows show progress, the submit button is disabled.
+- **Loading:** step rows show progress, the submit button is `aria-disabled` (not `disabled`, which drops keyboard focus) and its label says it is working.
 - **Success.**
-- **Error:** what happened and what to do next. No stack traces, no raw JSON, no error codes alone.
+- **Error:** what happened and what to do next. No stack traces, no raw JSON, no error codes alone. The user's input is still there.
 - **Partial:** if one step failed, show which one, keep the results of the earlier steps, offer a retry.
 
 ## Input
 
-- Photo: show a preview. Resize in the browser to at most 1600px on the long side, JPEG quality about 0.8, before upload. The hosting platform rejects request bodies over 4.5 MB.
+- Photo: native file input, no `capture` attribute (it removes the gallery choice). Show a preview with alt text and the file name. Resize in the browser to at most 1600px on the long side, JPEG quality about 0.8, before upload. The hosting platform rejects request bodies over 4.5 MB.
 - Text: a real `<label>`, a textarea, a character hint.
-- Location: read it from the photo if present, with a tap-on-map or district picker fallback.
+- Location: read it from the photo if present, shown and editable. A district picker or text field is always available; a map is an extra, never the only way.
 - Empty submit shows an inline message, not an alert box.
 
 ## Speed tactics
@@ -88,12 +90,15 @@ Every surface that waits on the server has all five:
 
 ## Quality floor
 
-- Works at 375px and 1280px wide.
-- Visible keyboard focus on every control.
-- Tap targets at least 44px.
-- Images have alt text. Inputs have labels.
-- `prefers-reduced-motion` respected.
+The full accessibility floor is in the `inclusive-design` skill. The short version:
+
+- Works at 375px and 1280px wide, and at 320px (400% zoom) in one column.
+- Visible keyboard focus on every control. Never remove the outline; delete box-shadow focus rings from library components.
+- Tap targets at least 44px, with space between.
+- Images have alt text. Inputs have visible labels.
+- `prefers-reduced-motion` and forced colours respected.
 - Buttons say what happens: "Check this report", not "Submit".
+- Text sizes through the `t-*` classes (rem), never px in a component.
 
 ## Motion
 
@@ -150,7 +155,7 @@ For anything these classes do not cover, read `references/motion.md` before writ
 
 ## Self-check before saying the screen is done
 
-1. Open it at 1280px and 375px. Take a screenshot if a browser tool is available.
+1. Open it at 1280px and 375px. Take a screenshot if a browser tool is available. Run the automated block in `inclusive-design/references/testing.md`.
 2. Run one real input and watch every state appear.
 3. Remove one decoration that does not carry information.
 

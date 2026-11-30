@@ -5,7 +5,7 @@ fileMatchPattern: ["**/*.tsx", "**/*.jsx", "**/*.css", "**/*.html", "**/*.vue", 
 
 # UI files
 
-The visual direction is fixed. Do not choose a new palette or typefaces. Follow the `ui` skill.
+The visual direction is fixed. Do not choose a new palette or typefaces. Follow the `ui` skill and the `inclusive-design` skill.
 
 - Tokens: #[[file:design/tokens.css]]
 - How to use them: #[[file:design/DESIGN.md]]
@@ -22,5 +22,7 @@ The rules that are most often missed:
 - Every surface that waits on the server has empty, loading, success, error and partial states.
 - Each AI step is a visible row with its real output and real timing. No timer-driven progress.
 - A failed state shows an icon and a word, not colour alone.
-- Works at 375px and 1280px. Visible focus. Labels on inputs.
+- Works at 375px, 1280px and 320px. Visible focus, never removed. Visible labels on inputs.
+- Status and alert regions announce each step; focus moves once, to the result heading. Submit uses `aria-disabled` while running.
+- New colour pairing: add it to `.kiro/skills/inclusive-design/scripts/contrast.mjs` and run it.
 - Errors say what happened and what to do. Never show a raw error.
