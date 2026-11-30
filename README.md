@@ -76,6 +76,6 @@ Open gaps (from the catalog README, still open):
 7. The late fee for an ID card after 60 days is "up to 100 baht" in most sources; one article says 200.
 
 Other values:
-- **Coordinates:** `lat` and `lng` in `offices.csv` come from Google Places API (New) through `bangkok-flow-catalog/scripts/geocode.mjs`, then a human review of `geocode_review.csv`. Status: not yet run (the catalog ships without coordinates). Google Maps Platform terms limit how long coordinates may be stored; check the current terms before keeping them beyond the event.
+- **Coordinates:** `lat` and `lng` in `offices.csv` come from Google Maps Geocoding through `bangkok-flow-catalog/scripts/geocode.mjs`, then a human review of `geocode_review.csv`. Status: geocoded and reviewed by the team on 2026-11-30; all 156 offices have coordinates and are loaded in the database. Google Maps Platform terms limit how long coordinates may be stored; check the current terms before keeping them beyond the event.
 - **Travel speed:** 19.1 km/h, TomTom Traffic Index average speed for Bangkok. Source URL and date: not recorded, to be filled in.
 - **Demo locations (BITEC, Asok):** `data/demo-locations.json`. BITEC (บางนา) 13.6707, 100.612. Asok 13°44′13.32″N, 100°33′37.51″E converted to 13.737033, 100.560419 (13 + 44/60 + 13.32/3600; 100 + 33/60 + 37.51/3600). Source: supplied by the team in the Kiro chat on 2026-11-30; the original source of the coordinates was not stated. Used only as the fallback "ตำแหน่งจำลอง"; real GPS is the primary path.
