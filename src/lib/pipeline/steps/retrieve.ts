@@ -5,6 +5,7 @@ import { conditionSchema, type Retrieved, type ServiceId, type ServiceRow, type 
 // shortcut: services in the catalog list no hotlines, so this maps agency to the hotline whose
 // `use_when` in data/hotlines.json fits it. Move it into the catalog when the data gets a field.
 const HOTLINE_BY_AGENCY: Record<string, string> = {
+  police_metro: "1555", // phone-less police stations point to 1555 (Requirement 10.16)
   police_online: "1441",
   bma_district: "1555",
   bma_express: "1555",
