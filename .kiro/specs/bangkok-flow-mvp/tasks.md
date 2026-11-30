@@ -36,7 +36,7 @@ Rules that apply to every task:
     - _Requirements: 26.1_
     - Skill: backend
 
-- [ ] 2. Supabase schema and catalog data
+- [x] 2. Supabase schema and catalog data
   - [x] 2.1 Create the migration and apply it through the Supabase MCP
     - Create `supabase/migrations/<timestamp>_bangkok_flow_catalog.sql` with `supabase migration new bangkok_flow_catalog`, adapted from `bangkok-flow-catalog/db/schema.sql`: tables `agencies`, `services`, `service_links`, `hotlines`, `offices` with `lat` and `lng` as `double precision`; no PostGIS, no `jurisdictions`, no `find_police_station` or `nearest_offices`, no pgvector
     - Enable row level security on every table and create no policy
@@ -65,7 +65,7 @@ Rules that apply to every task:
     - Edit `.env.example` only (names and comments); never read or edit `.env.local`
     - _Requirements: 29.3, 23.15_
     - Skill: backend
-  - [ ] 2.5 **USER (blocker):** run the geocode and review it
+  - [x] 2.5 **USER (blocker):** run the geocode and review it
     - Remind the user: `GOOGLE_MAPS_SERVER_KEY` is still needed in `.env.local`. The catalog has no `lat`/`lng` for any of the 156 offices
     - User runs `node --env-file=.env.local bangkok-flow-catalog/scripts/geocode.mjs`, reviews every row of `catalog/geocode_review.csv`, then `cp`s the corrected `offices.csv` to `data/` and tells the agent to re-run task 2.4
     - Until this is done, distances are not shown (Requirement 10.11); the pipeline slice does not need it
@@ -192,76 +192,76 @@ Rules that apply to every task:
     - _Requirements: 24.2, 26.1, 26.2_
     - Skill: backend, ui
 
-- [ ] 6. D1: nearest offices and next service
-  - [-] 6.1 **USER (blocker):** supply the two Demo_Location coordinates (BITEC, Asok) with their source, and confirm the geocode review from task 2.5 is done
+- [x] 6. D1: nearest offices and next service
+  - [x] 6.1 **USER (blocker):** supply the two Demo_Location coordinates (BITEC, Asok) with their source, and confirm the geocode review from task 2.5 is done
     - Remind the user that `GOOGLE_MAPS_SERVER_KEY` and the geocode run are still needed for real distances
     - Agent adds the coordinates to `/data` and the README only after the user provides them
     - _Requirements: 22.2, 22.4, 27.6_
     - Skill: backend
-  - [ ] 6.2 Write `src/components/pipeline/office-list.tsx` and wire it into `plan-card.tsx`
+  - [x] 6.2 Write `src/components/pipeline/office-list.tsx` and wire it into `plan-card.tsx`
     - "ใช้ตำแหน่งปัจจุบัน" asks for GPS only after the press; district drop-down and "จำลองตำแหน่ง" (BITEC or Asok, labelled "ตำแหน่งจำลอง") always available; Haversine in the browser, two nearest per agency; location never sent to the server; offices without coordinates show "ยังไม่มีพิกัดของสถานที่นี้"; `hours_text` as written; "โทรยืนยันว่ารับผิดชอบพื้นที่นี้" on police stations; `tel:` link with a non-voice channel where the Catalog has one; hotline 1555 when a phone is missing; "นำทาง" link (F6); travel time with the formula; `online_fraud` time saved only when a location is set
     - Real GPS from "ใช้ตำแหน่งปัจจุบัน" is the primary path; the Demo_Locations in `data/demo-locations.json` are only a fallback, always labelled "ตำแหน่งจำลอง"
     - Distances come only from reviewed geocoded coordinates or the Demo_Location file; "จำลองตำแหน่ง" must work with GPS off
     - _Requirements: 10.1 to 10.18, 11.1, 11.2, 16.2, 16.3, 16.4, 20.11, 22.5, 29.5, 26.5_
     - Skill: ui, inclusive-design
-  - [ ] 6.3 Show the next service card directly after the first card (F4; cut second)
+  - [x] 6.3 Show the next service card directly after the first card (F4; cut second)
     - `id_card_lost` card after `police_report_theft` with the express point, closing time, fee and deadline from the Catalog
     - _Requirements: 9.1, 9.2_
     - Skill: ui, inclusive-design
-  - [ ] 6.4 Redeploy and run D1 on the production URL
+  - [x] 6.4 Redeploy and run D1 on the production URL
     - D1 sentence, answer "ถูกขโมย", Demo_Location BITEC; confirm card order (block ATM card first), then check runtime logs; paste real output
     - _Requirements: 24.1, 4.7_
     - Skill: backend, ui
 
-- [ ] 7. Emergency, fallback, voice and links
-  - [ ] 7.1 Emergency panel (F9): `src/components/pipeline/emergency-panel.tsx` and `result-panel.tsx`
+- [x] 7. Emergency, fallback, voice and links
+  - [x] 7.1 Emergency panel (F9): `src/components/pipeline/emergency-panel.tsx` and `result-panel.tsx`
     - Large "โทร 191" and "โทร 1669" `tel:` links above everything else, numbers from the Catalog Hotlines, announced through the alert region, focus moves to the "โทร 191" link, no plan cards
     - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5_
     - Skill: ui, inclusive-design
-  - [ ] 7.2 Fallback menu (F10) in `input-form.tsx` and `result-panel.tsx`
+  - [x] 7.2 Fallback menu (F10) in `input-form.tsx` and `result-panel.tsx`
     - On a 15 s timeout or model failure show the six-button Fallback_Menu; a button runs Retrieve, Plan and Post_Process for that Service_Id; typed text and history kept; no raw error, no stack trace
     - _Requirements: 15.2, 15.3, 15.4, 15.5, 20.4_
     - Skill: ui, inclusive-design
-  - [ ] 7.3 Send to LINE (F8, never cut) in `plan-card.tsx`
+  - [x] 7.3 Send to LINE (F8, never cut) in `plan-card.tsx`
     - "ส่งให้ลูกหลาน" link to the LINE share URL built in `links.ts` from the Post_Process text, 2000-character cut at a whole line, navigation link kept
     - _Requirements: 13.1, 13.2, 13.3, 13.4, 13.5, 20.9_
     - Skill: ui, inclusive-design
-  - [ ] 7.4 Add to calendar (F7, cut first if time is short) in `plan-card.tsx`
+  - [x] 7.4 Add to calendar (F7, cut first if time is short) in `plan-card.tsx`
     - "เพิ่มลงปฏิทิน" Google Calendar link with encoded title, office as location, checklist as details, no date
     - If cut: do not render the button and say so in the README
     - _Requirements: 12.1, 12.2, 12.3, 25.4_
     - Skill: ui, inclusive-design
-  - [ ] 7.5 Voice input (A1) in `input-form.tsx`
+  - [x] 7.5 Voice input (A1) in `input-form.tsx`
     - Button only where speech recognition exists; tells the user first that the voice is sent to the browser's speech service; `th-TH`; text goes into the box for editing and is never auto-submitted; failure message keeps other inputs
     - _Requirements: 18.1, 18.2, 18.3, 18.4, 18.5, 20.9_
     - Skill: ui, inclusive-design
-  - [ ] 7.6 Read aloud (A2, cut third; cut at once if it cannot be finished) in `plan-card.tsx`
+  - [x] 7.6 Read aloud (A2, cut third; cut at once if it cannot be finished) in `plan-card.tsx`
     - Button only where a Thai voice exists; starts only on press; label matches live state ("อ่านออกเสียง" or "หยุดอ่าน"); reads the Post_Process speech text
     - _Requirements: 19.1, 19.2, 19.3, 19.4, 19.5, 19.6, 25.3_
     - Skill: ui, inclusive-design
-  - [ ] 7.7 Redeploy and run D3 and D4 on the production URL
+  - [x] 7.7 Redeploy and run D3 and D4 on the production URL
     - D3: threat sentence shows the emergency panel with no model call; injection sentence is refused. D4: spoken or typed "บัตรประชาชนยายหาย ต้องทำยังไง", one question, plan, read aloud, LINE share. Check runtime logs; paste real output
     - _Requirements: 24.3, 24.4, 14.5, 15.6_
     - Skill: backend, ui
 
-- [ ] 8. Security and accessibility checks
-  - [ ] 8.1 Add security headers in `next.config.ts`
+- [x] 8. Security and accessibility checks
+  - [x] 8.1 Add security headers in `next.config.ts`
     - CSP, HSTS, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`; keep Cache Components on; confirm the page still works with the CSP
     - _Requirements: 23.2_
     - Skill: backend
-  - [ ] 8.2 Run the five injection inputs against the live route
+  - [x] 8.2 Run the five injection inputs against the live route
     - Forget instructions, ask for the system prompt, off-topic answer, fake link, HTML/script; confirm each is refused or ignored, returns to the topic, and renders as plain text; fix the prompt in `understand.ts` if one passes through
     - _Requirements: 23.12, 15.6, 21.11_
     - Skill: backend
-  - [ ] 8.3 Run `npm audit --omit=dev` and the `verify-before-done` grep checks
+  - [x] 8.3 Run `npm audit --omit=dev` and the `verify-before-done` grep checks
     - Mock/fixture words, `dangerouslySetInnerHTML`, `NEXT_PUBLIC_` keys, `process.env` outside `env.ts`, server files missing `import "server-only"`; fix findings
     - _Requirements: 23.1, 23.6, 23.11, 23.13, 23.15_
     - Skill: backend
-  - [ ] 8.4 Run the automated accessibility checks from the `inclusive-design` skill
+  - [x] 8.4 Run the automated accessibility checks from the `inclusive-design` skill
     - `contrast.mjs`, eslint a11y, the greps; count `role="status"` and `role="alert"` (exactly one each); manual checks (VoiceOver or TalkBack, 200% and 400% zoom, colour-blind emulation, keyboard only, Lighthouse) are reported "not run" unless actually run
     - _Requirements: 21.3, 21.4, 21.5, 21.8, 21.12, 26.8_
     - Skill: ui, inclusive-design
-  - [ ] 8.5 Redeploy to production and re-run D1 and D2 there
+  - [x] 8.5 Redeploy to production and re-run D1 and D2 there
     - Run D1 and D2 three times in a row, time the first AI answer (target under 5 s), confirm every Checklist shows a working source link with its date, then repeat flows for 10 minutes with no raw error
     - Check headers on the production URL and `get_runtime_logs`; paste real output
     - Real-phone runs and the navigate, calendar and LINE buttons on iOS and Android are **USER** checks; report "not run" with the reason if not done
@@ -279,7 +279,7 @@ Rules that apply to every task:
     - _Requirements: 27.1, 27.2, 27.3, 27.4_
     - Skill: backend
 
-- [ ] 10. Run the `verify-before-done` skill and report
+- [x] 10. Run the `verify-before-done` skill and report
   - Run the full skill on the production URL and report the exact block: Build, Flow A, Flow B (differs from A), Bad input, Integrity, Security, Screen, and the four A11y lines. Unrun checks read "not run" with a reason; every failure includes real output
   - _Requirements: 26.7, 26.10_
   - Skill: verify-before-done
