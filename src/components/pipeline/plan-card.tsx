@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import type { PlanCard as PlanCardData } from "@/lib/pipeline/schema";
 import { cutToFit } from "@/lib/shared/line-text";
 import { distanceKm } from "@/lib/shared/haversine";
@@ -17,6 +17,7 @@ export function formatThaiDate(iso: string): string {
 
 export function PlanCard({ card }: { card: PlanCardData }) {
   const [origin, setOrigin] = useState<Origin | null>(null);
+  const hid = useId();
   const title = card.role === "next" ? `ขั้นต่อไป: ${card.name}` : card.name;
   const checklistText = [
     ...card.steps.map((s, i) => `${i + 1}. ${s.text}`),
@@ -41,13 +42,13 @@ export function PlanCard({ card }: { card: PlanCardData }) {
   return (
     <article
       className="surface m-reveal grid gap-4"
-      style={card.urgent ? { border: "4px solid var(--accent)" } : undefined}
-      aria-labelledby={`card-${card.serviceId}-h`}
+      style={card.urgent ? { border: "4px solid var(--danger)" } : undefined}
+      aria-labelledby={hid}
     >
       <div>
-        <h3 id={`card-${card.serviceId}-h`} className="t-h2 break-words">
+        <h3 id={hid} className="t-h2 break-words">
           {card.urgent ? (
-            <span className="mr-2 inline-block rounded-full border-2 border-accent px-3 py-0.5 align-middle text-accent t-small">
+            <span className="mr-2 inline-block rounded-full border-2 border-danger px-3 py-0.5 align-middle text-danger t-small">
               <span aria-hidden="true">⚠ </span>ด่วน
             </span>
           ) : null}

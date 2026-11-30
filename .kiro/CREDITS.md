@@ -16,3 +16,4 @@ Prepared before the event as agent guidance (documents and specs). No applicatio
 | `steering/architecture.md` | Written for this project, following the Next.js 16 docs bundled in `node_modules/next/dist/docs/` and Vercel's published React best-practice rules. |
 | `../design/tokens.css`, `../design/DESIGN.md` | Token values adapted from the "Quantum Systems" DESIGN.md, a Neuform featured template by Meng To. Derived values are marked in the file. Check the template's licence terms before publishing. |
 | `../design/motion.css` | Written for this project. |
+| `../src/components/pipeline/icon.tsx` | SVG paths for six icons (mic, square, arrow-right, flag, id-card, shield-alert) copied from Lucide (lucide.dev), ISC License. |

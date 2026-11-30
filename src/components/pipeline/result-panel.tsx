@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import type { PipelineResponse } from "@/lib/pipeline/schema";
 import { telHref } from "@/lib/shared/safe-url";
 import { EmergencyPanel } from "@/components/pipeline/emergency-panel";
@@ -16,12 +16,16 @@ const HEADING: Record<PipelineResponse["kind"], string> = {
 export function ResultPanel({
   response,
   busy,
+  active,
   onChoose,
 }: {
   response: PipelineResponse | null;
   busy: boolean;
+  /** Only the newest reply keeps its answer buttons. */
+  active: boolean;
   onChoose: (option: string) => void;
 }) {
+  const hid = useId();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const optionRef = useRef<HTMLButtonElement>(null);
   const callRef = useRef<HTMLAnchorElement>(null);
@@ -39,18 +43,17 @@ export function ResultPanel({
       ? [...response.cards.filter((c) => c.role === "main"), ...response.cards.filter((c) => c.role === "next")]
       : [];
 
+  if (!response) return null;
   return (
-    <section aria-labelledby="result-h" className="grid gap-4">
-      <h2 id="result-h" ref={headingRef} tabIndex={-1} className="t-h2">
-        {response ? HEADING[response.kind] : "ผลลัพธ์"}
+    <section aria-labelledby={hid} className="grid gap-4">
+      <h2 id={hid} ref={headingRef} tabIndex={-1} className="t-h3">
+        {HEADING[response.kind]}
       </h2>
-      {!response ? (
-        <p>{busy ? "กำลังเตรียมผลลัพธ์ ดูความคืบหน้าได้ที่ขั้นตอนด้านบน" : "ยังไม่มีผลลัพธ์ เล่าเรื่องหรือกดปุ่มเรื่องที่ต้องการด้านบน"}</p>
-      ) : null}
 
       {response?.kind === "question" ? (
         <div className="surface m-reveal grid gap-4">
           <p className="t-body-lg">{response.question}</p>
+          {active ? (
           <ul className="grid gap-[var(--target-gap)]">
             {response.options.map((o, i) => (
               <li key={o}>
@@ -68,7 +71,8 @@ export function ResultPanel({
               </li>
             ))}
           </ul>
-          <p className="t-small text-on-surface-muted">หรือพิมพ์คำตอบในช่องด้านบนก็ได้</p>
+          ) : null}
+          {active ? <p className="t-small text-on-surface-muted">หรือพิมพ์คำตอบในช่องด้านล่างก็ได้</p> : null}
         </div>
       ) : null}
 

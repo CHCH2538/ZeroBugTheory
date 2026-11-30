@@ -11,7 +11,7 @@ function ordered(numbers: Num[]): Num[] {
 
 export function EmergencyPanel({ numbers, firstLinkRef }: { numbers: Num[]; firstLinkRef: Ref<HTMLAnchorElement> }) {
   return (
-    <div className="surface m-reveal grid gap-4" style={{ border: "4px solid var(--accent)" }}>
+    <div className="surface m-reveal grid gap-4" style={{ border: "4px solid var(--danger)" }}>
       <p className="t-body-lg font-semibold">
         <span aria-hidden="true">⚠ </span>ด่วน ถ้าอยู่ในอันตราย โทรตอนนี้
       </p>

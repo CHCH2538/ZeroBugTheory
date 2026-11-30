@@ -10,30 +10,32 @@
 
 :root {
   /* ---- Colour: page (light) ---- */
-  --bg: #E5E5E5;              /* [source] background */
-  --ink: #111827;             /* [source] text-primary. 14.1:1 on --bg */
-  --muted: #4B5563;           /* [source] text-secondary. 6.0:1 on --bg */
-  --line: #9CA3AF;            /* [source] border. 2.0:1 on --bg: dividers only, never the only edge of a control */
-  --line-strong: #6B7280;     /* [derived] input and control borders. 3.8:1 on --bg */
+  --bg: #F8F5EF;              /* [chat redesign] warm cream page */
+  --ink: #1C2624;             /* [chat redesign] text-primary */
+  --muted: #4F5A56;           /* [chat redesign] text-secondary */
+  --line: #DDD3C3;            /* [chat redesign] beige card edge and dividers. Decorative only, never the only edge of a control */
+  --line-strong: #85786A;     /* [chat redesign] input and control borders */
   --field: #FFFFFF;           /* [derived] input background on the light page */
 
   /* ---- Colour: panels (dark) ---- */
-  --surface: #1A1A1A;         /* [source] surface. Cards and panels are dark on the light page */
-  --on-surface: #F5F5F5;      /* [derived] text on --surface. 16.0:1. --ink is unreadable there (1.0:1) */
-  --on-surface-muted: #A3A3A3;/* [derived] secondary text on --surface. 6.9:1 */
-  --line-on-surface: #3A3A3A; /* [derived] dividers inside dark panels */
-  --line-on-surface-strong: #707070; /* [derived] control borders inside dark panels. 3.5:1 */
+  --surface: #FFFFFF;         /* [chat redesign] AI replies and cards are white on the cream page */
+  --on-surface: #1C2624;      /* [chat redesign] text on --surface */
+  --on-surface-muted: #4F5A56;/* [chat redesign] secondary text on --surface */
+  --line-on-surface: #E6DED2; /* [chat redesign] dividers inside cards */
+  --line-on-surface-strong: #85786A; /* [chat redesign] control borders inside cards */
 
   /* ---- Colour: accent ---- */
-  --accent: #FF4500;          /* [source] primary and accent. Fills, and text on --surface (5.1:1) */
-  --on-accent: #111827;       /* [derived] text on an --accent fill. 5.2:1. White is 3.4:1 and fails for body-size text */
-  --accent-ink: #B03000;      /* [derived] accent-coloured text and links on --bg. 5.1:1. --accent itself is 2.7:1 there */
+  --accent: #0E5B4E;          /* [chat redesign] dark teal-green: primary fills, and green text in cards */
+  --on-accent: #FFFFFF;       /* [chat redesign] text on an --accent fill */
+  --accent-ink: #0E5B4E;      /* [chat redesign] green text and links on the page */
+  --accent-soft: #E1EFEA;     /* [chat redesign] fill of a selected toggle (text size), always with a 2px --accent border */
+  --notice-bg: #EFE7DA;       /* [chat redesign] the footer notice strip */
 
   /* ---- Colour: status [derived, the source has none] ---- */
   /* On dark panels */
-  --ok: #4ADE80;              /* 10.0:1 on --surface */
-  --warn: #FBBF24;            /* 10.4:1 on --surface */
-  --danger: #F87171;          /* 6.3:1 on --surface */
+  --ok: #166534;              /* on white cards */
+  --warn: #854D0E;            /* on white cards */
+  --danger: #B91C1C;          /* on white cards. Also the urgent card border */
   /* On the light page */
   --ok-ink: #166534;          /* 5.7:1 on --bg */
   --warn-ink: #854D0E;        /* 5.4:1 on --bg */
@@ -88,12 +90,12 @@
   --target-gap: var(--space-2); /* 8px between neighbouring targets */
 
   /* ---- Radius ---- */
-  --radius-card: 8px;         /* [source] */
-  --radius-control: 8px;      /* [source] */
+  --radius-card: 16px;        /* [chat redesign] */
+  --radius-control: 12px;     /* [chat redesign] */
   --radius-pill: 9999px;      /* [source] */
 
   /* ---- Elevation [derived, the source defers to its HTML] ---- */
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.12), 0 8px 24px rgb(0 0 0 / 0.12);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.05);
 
   /* ---- Motion [derived from the source's "smooth and restrained"] ---- */
   --dur-instant: 100ms;       /* press feedback */
@@ -108,8 +110,8 @@
   --enter-distance: 6px;      /* how far an entering element travels */
 
   /* ---- Focus ---- */
-  --focus-ring: 2px solid var(--ink);        /* on the light page */
-  --focus-ring-on-surface: 2px solid var(--accent); /* inside dark panels */
+  --focus-ring: 3px solid var(--ink);        /* on the page */
+  --focus-ring-on-surface: 3px solid var(--ink); /* inside cards */
   --focus-offset: 2px;
 }
 
@@ -120,8 +122,11 @@ html {
   font-family: var(--font-sans);
   line-height: var(--lh-body);
 }
-/* On body, not html: a rem font size on the root would make every rem token 12.5% larger. */
+/* On body, not html. The root size is the user's A- / A / A+ choice (data-size), so every rem token scales with it. */
 body { font-size: var(--text-body); }
+html[data-size="s"] { font-size: 100%; }    /* body 18px */
+html[data-size="m"] { font-size: 112.5%; }  /* body 20px, the default */
+html[data-size="l"] { font-size: 133.33%; } /* body 24px */
 :lang(th) { line-height: var(--lh-body-th); letter-spacing: 0; }
 
 /* ---- Type roles ---- */
@@ -148,6 +153,7 @@ body { font-size: var(--text-body); }
   border-radius: var(--radius-card);
   padding: var(--card-padding);
   box-shadow: var(--shadow-card);
+  border: 1px solid var(--line);
 }
 
 :focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }

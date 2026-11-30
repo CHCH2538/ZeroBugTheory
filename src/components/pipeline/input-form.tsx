@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { Icon, type IconName } from "@/components/pipeline/icon";
 import type { PipelineResponse, ServiceId, StepRecord, StreamLine } from "@/lib/pipeline/schema";
 import { ResultPanel } from "@/components/pipeline/result-panel";
 import { formatThaiDate } from "@/components/pipeline/plan-card";
@@ -8,6 +9,8 @@ import { STEP_TITLES } from "@/components/pipeline/step-row";
 import { StepTrace } from "@/components/pipeline/step-trace";
 
 type Msg = { role: "user" | "assistant"; content: string };
+// One exchange in the thread: what the user said, the live step records, and the reply once it arrives.
+type Turn = { id: number; said: string; records: StepRecord[]; response: PipelineResponse | null; done: boolean };
 
 const SERVICES: { id: ServiceId; label: string }[] = [
   { id: "police_report_theft", label: "แจ้งความของหาย" },
@@ -17,7 +20,12 @@ const SERVICES: { id: ServiceId; label: string }[] = [
   { id: "dl_renew_5y", label: "ต่อใบขับขี่" },
   { id: "move_house", label: "ย้ายทะเบียนบ้าน" },
 ];
-const EXAMPLES = ["เมื่อกี้โดนหลอกโอนเงินไป 5,000", "บัตรประชาชนยายหาย ต้องทำยังไง"];
+// The three demo services, shown as big cards before the first message. The other three stay in the fallback menu.
+const SUGGESTIONS: { id: ServiceId; title: string; sub: string; icon: IconName }[] = [
+  { id: "police_report_theft", title: "ของหาย / ถูกขโมย", sub: "แจ้งความที่ สน.", icon: "flag" },
+  { id: "id_card_lost", title: "บัตรประชาชนหาย", sub: "ทำบัตรใหม่ที่สำนักงานเขต", icon: "card" },
+  { id: "online_fraud", title: "โดนโกงออนไลน์", sub: "อายัดบัญชี + แจ้งความออนไลน์", icon: "shield" },
+];
 const MAX_TEXT = 500;
 const MAX_MESSAGES = 10;
 
@@ -65,7 +73,7 @@ function isStreamLine(v: unknown): v is StreamLine {
 const MAX_RECORD_MS = 60_000; // keeps one upload well under the host's 4.5 MB cap
 const noopSubscribe = () => () => {};
 // shortcut: voice input hidden on request (button, consent hint, transcript note). Set true to bring it back; /api/transcribe still exists.
-const SPEECH_INPUT_ON = false;
+const SPEECH_INPUT_ON = true; // back on for the chat redesign: the big speak button is the first thing older users see
 const hasSpeechInput = () =>
   SPEECH_INPUT_ON &&
   typeof window !== "undefined" && typeof MediaRecorder === "function" && typeof navigator.mediaDevices?.getUserMedia === "function";
@@ -77,9 +85,9 @@ export function InputForm({ footer }: { footer: ReactNode }) {
   const [history, setHistory] = useState<Msg[]>([]);
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
-  const [records, setRecords] = useState<StepRecord[]>([]);
-  const [response, setResponse] = useState<PipelineResponse | null>(null);
-  const [replyId, setReplyId] = useState(0);
+  const [turns, setTurns] = useState<Turn[]>([]);
+  const nextId = useRef(1);
+  const lastTurnRef = useRef<HTMLLIElement>(null);
   const [status, setStatus] = useState("");
   const [alertText, setAlertText] = useState("");
   const [emptyMsg, setEmptyMsg] = useState("");
@@ -95,6 +103,10 @@ export function InputForm({ footer }: { footer: ReactNode }) {
     if (fallback) firstServiceRef.current?.focus();
   }, [fallback]);
   useEffect(() => () => stopRecording(false), []);
+  // A new turn scrolls into view; focus is left alone until the reply arrives (ResultPanel moves it once).
+  useEffect(() => {
+    lastTurnRef.current?.scrollIntoView({ block: "start" });
+  }, [turns.length]);
 
   async function send(messages: Msg[], opts: { serviceId?: ServiceId; clearText?: boolean }) {
     if (busyRef.current) return;
@@ -102,14 +114,17 @@ export function InputForm({ footer }: { footer: ReactNode }) {
     stopRecording(false); // sending now: a half-finished recording is dropped, never sent later
     setVoiceNote("");
     setBusy(true);
-    setRecords([]);
-    setResponse(null);
+    const id = nextId.current++;
+    const patch = (fn: (t: Turn) => Turn) => setTurns((ts) => ts.map((t) => (t.id === id ? fn(t) : t)));
+    setTurns((ts) => [...ts, { id, said: messages.at(-1)?.content ?? "", records: [], response: null, done: false }]);
     setAlertText("");
     setEmptyMsg("");
     setFallback(false);
     setStatus("กำลังคิด…");
     const sentText = opts.clearText ? text : "";
     const fail = (message: string, showMenu: boolean) => {
+      // A turn with no step output was never really answered: drop its bubble, the text goes back in the box.
+      setTurns((ts) => ts.flatMap((t) => (t.id !== id ? [t] : t.records.length ? [{ ...t, done: true }] : [])));
       setAlertText(message);
       setStatus("");
       setFallback(showMenu);
@@ -146,7 +161,7 @@ export function InputForm({ footer }: { footer: ReactNode }) {
         if (!isStreamLine(parsed)) return;
         if (parsed.type === "step") {
           const rec = parsed.record;
-          setRecords((prev) => [...prev, rec]);
+          patch((t) => ({ ...t, records: [...t.records, rec] }));
           if (!rec.ok) got.failedStep = rec;
         } else {
           got.final = parsed.response;
@@ -169,8 +184,7 @@ export function InputForm({ footer }: { footer: ReactNode }) {
       const reply = got.final;
       if (!reply) return fail(MSG_SLOW, true);
 
-      setResponse(reply);
-      setReplyId((n) => n + 1);
+      patch((t) => ({ ...t, response: reply, done: true }));
       if (reply.kind === "question") {
         setHistory([...messages, { role: "assistant" as const, content: reply.question }].slice(-MAX_MESSAGES));
         setStatus(reply.question);
@@ -251,7 +265,7 @@ export function InputForm({ footer }: { footer: ReactNode }) {
       setText((t) => `${t}${t && !t.endsWith(" ") ? " " : ""}${said}`.slice(0, MAX_TEXT));
       setEmptyMsg("");
       const seconds = (body.ms / 1000).toFixed(1);
-      setVoiceNote(`แปลงเสียงเป็นข้อความแล้ว ใช้เวลา ${seconds} วินาที ตรวจและแก้ข้อความในช่องได้ก่อนกด “ส่งเรื่องนี้”`);
+      setVoiceNote(`แปลงเสียงเป็นข้อความแล้ว ใช้เวลา ${seconds} วินาที ตรวจและแก้ข้อความในช่องได้ก่อนกด “ส่ง”`);
       setStatus("แปลงเสียงแล้ว ตรวจข้อความในช่องก่อนกดส่ง");
       textRef.current?.focus();
     } catch (err) {
@@ -311,152 +325,225 @@ export function InputForm({ footer }: { footer: ReactNode }) {
     }
   }
 
-  const latestVerified =
-    response?.kind === "plan" ? response.cards.map((c) => c.source.lastVerified).sort().at(-1) : undefined;
+  const latestVerified = turns
+    .flatMap((t) => (t.response?.kind === "plan" ? t.response.cards.map((c) => c.source.lastVerified) : []))
+    .sort()
+    .at(-1);
+  const lastId = turns.at(-1)?.id;
+  const voiceLabel = voice === "recording" ? "พูดจบแล้ว กดเพื่อหยุด" : voice === "transcribing" ? "กำลังแปลงเสียง…" : null;
+  const voiceConsent = (
+    <p id="voice-consent" className="t-small text-muted">
+      เสียงจะถูกส่งไปให้ OpenAI แปลงเป็นข้อความ แล้วขึ้นในช่องพิมพ์ให้แก้ได้ ยังไม่ส่งจนกว่าคุณจะกด “ส่ง” พูดได้ครั้งละไม่เกิน 1 นาที
+    </p>
+  );
 
   return (
-    <>
-      <section aria-labelledby="input-h" className="grid gap-4">
-        <h2 id="input-h" className="t-h2">
-          เล่าเรื่องที่เกิดขึ้น
-        </h2>
+    <div className="chat">
+      {turns.length === 0 ? (
+        <section aria-labelledby="welcome-h" className="grid gap-6">
+          <div className="grid gap-2">
+            <h2 id="welcome-h" className="t-h2 font-semibold">
+              มีเรื่องอะไรให้ช่วยคะ
+            </h2>
+            <p className="t-body-lg text-muted">เล่ามาได้เลยค่ะ เราจะบอกว่าต้องไปที่ไหน เตรียมอะไร ให้ไปครั้งเดียวจบ</p>
+          </div>
+          {voiceOk ? (
+            <div className="grid gap-2">
+              <button
+                type="button"
+                className="btn btn-primary btn-hero m-press"
+                aria-pressed={voice === "recording"}
+                aria-disabled={voice === "transcribing" || busy}
+                aria-describedby="voice-consent"
+                onClick={() => {
+                  if (!busy) void toggleVoice();
+                }}
+              >
+                <Icon name={voice === "recording" ? "stop" : "mic"} />
+                {voiceLabel ?? "กดแล้วพูดเล่าเรื่อง"}
+              </button>
+              {voiceConsent}
+            </div>
+          ) : null}
+          <nav aria-labelledby="suggest-h" className="grid gap-3">
+            <h3 id="suggest-h" className="text-center text-muted">
+              หรือเลือกเรื่องที่ใกล้เคียง
+            </h3>
+            <ul className="grid gap-3">
+              {SUGGESTIONS.map((s) => (
+                <li key={s.id}>
+                  <button
+                    type="button"
+                    className="suggest m-press m-hover"
+                    aria-disabled={busy}
+                    onClick={() => pickService({ id: s.id, label: s.title })}
+                  >
+                    <span className="text-accent-ink">
+                      <Icon name={s.icon} />
+                    </span>
+                    <span className="grid text-left">
+                      <span className="t-body-lg font-semibold">{s.title}</span>
+                      <span className="t-small text-muted">{s.sub}</span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </section>
+      ) : (
+        <section aria-labelledby="thread-h" className="grid gap-4">
+          <h2 id="thread-h" className="sr-only">
+            บทสนทนา
+          </h2>
+          <ol className="grid gap-6">
+            {turns.map((t) => {
+              const latest = t.id === lastId;
+              return (
+                <li key={t.id} ref={latest ? lastTurnRef : undefined} className="grid gap-3 scroll-mt-4">
+                  <div className="bubble-user m-enter">
+                    <span className="sr-only">คุณ: </span>
+                    {t.said}
+                  </div>
+                  <div className="grid gap-3">
+                    <p className="sr-only">ระบบตอบ:</p>
+                    <ResultPanel response={t.response} busy={busy} active={latest} onChoose={chooseOption} />
+                    <details className="trace" open={!t.done || latest}>
+                      <summary className="trace-summary m-press">
+                        {t.done ? "ดูขั้นตอนที่ระบบทำ" : "กำลังคิด… ดูขั้นตอนที่ระบบทำ"}
+                      </summary>
+                      <div className="pt-3">
+                        <StepTrace records={t.records} loading={!t.done} />
+                      </div>
+                    </details>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      )}
+
+      <div className={`composer grid gap-3 ${turns.length ? "composer-pinned" : ""}`}>
+        <div
+          role="alert"
+          className={alertText ? "rounded-[var(--radius-control)] border-2 border-danger-ink bg-field p-4 font-semibold" : undefined}
+        >
+          {alertText ? <span aria-hidden="true">✕ </span> : null}
+          {alertText}
+        </div>
+
+        {fallback ? (
+          <nav aria-labelledby="services-h" className="grid gap-2">
+            <h2 id="services-h" className="t-body-lg font-semibold">
+              เลือกเรื่องจากปุ่มได้เลย
+            </h2>
+            <ul className="grid gap-[var(--target-gap)] sm:grid-cols-2">
+              {SERVICES.map((s, i) => (
+                <li key={s.id}>
+                  <button
+                    ref={i === 0 ? firstServiceRef : undefined}
+                    type="button"
+                    className="btn m-press m-hover w-full"
+                    aria-disabled={busy}
+                    onClick={() => pickService(s)}
+                  >
+                    {s.label}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ) : null}
+
         <form
-          className="grid gap-3"
+          className="grid gap-2"
           noValidate
           onSubmit={(e) => {
             e.preventDefault();
             submitText();
           }}
         >
-          <label htmlFor="msg" className="t-body-lg font-semibold">
-            เล่าเรื่องของคุณ
+          <label htmlFor="msg" className="t-small font-semibold">
+            {turns.length ? "พิมพ์ข้อความ หรือตอบคำถามตรงนี้" : "พิมพ์เล่าเรื่องตรงนี้ก็ได้ค่ะ"}
           </label>
+          <div className="flex flex-wrap items-stretch gap-[var(--target-gap)]">
+            {voiceOk && turns.length > 0 ? (
+              <button
+                type="button"
+                className="btn send-btn m-press m-hover"
+                aria-pressed={voice === "recording"}
+                aria-disabled={voice === "transcribing"}
+                aria-describedby="voice-consent"
+                onClick={() => void toggleVoice()}
+              >
+                <Icon name={voice === "recording" ? "stop" : "mic"} />
+                {voice === "recording" ? "หยุด" : voice === "transcribing" ? "รอ…" : "พูด"}
+              </button>
+            ) : null}
+            <textarea
+              id="msg"
+              ref={textRef}
+              className="field min-w-[6rem] flex-1 resize-none"
+              rows={1}
+              maxLength={MAX_TEXT}
+              value={text}
+              onChange={(e) => {
+                setText(e.target.value);
+                if (emptyMsg) setEmptyMsg("");
+              }}
+              onKeyDown={(e) => {
+                // Enter sends, Shift+Enter is a new line. Never while a Thai IME is still composing.
+                if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                  e.preventDefault();
+                  submitText();
+                }
+              }}
+              aria-describedby={emptyMsg ? "msg-hint msg-empty" : "msg-hint"}
+              aria-invalid={emptyMsg ? true : undefined}
+            />
+            <button
+              type="submit"
+              className="btn btn-primary send-btn m-press"
+              aria-disabled={busy}
+              onClick={(e) => {
+                if (busy) e.preventDefault();
+              }}
+            >
+              <Icon name="send" />
+              {busy ? "กำลังคิด…" : "ส่ง"}
+            </button>
+          </div>
           <p id="msg-hint" className="t-small text-muted">
-            พิมพ์สั้น ๆ ไม่เกิน {MAX_TEXT} ตัวอักษร เช่น ของหาย บัตรหาย หรือโดนหลอก
+            {voiceOk && turns.length > 0 ? (
+              <span id="voice-consent">ปุ่มพูด: เสียงส่งไปให้ OpenAI แปลงเป็นข้อความ ยังไม่ส่งจนกว่าจะกด “ส่ง”</span>
+            ) : (
+              <>ไม่เกิน {MAX_TEXT} ตัวอักษร กด Enter เพื่อส่ง</>
+            )}
           </p>
-          <textarea
-            id="msg"
-            ref={textRef}
-            className="field"
-            rows={3}
-            maxLength={MAX_TEXT}
-            value={text}
-            onChange={(e) => {
-              setText(e.target.value);
-              if (emptyMsg) setEmptyMsg("");
-            }}
-            aria-describedby={emptyMsg ? "msg-hint msg-empty" : "msg-hint"}
-            aria-invalid={emptyMsg ? true : undefined}
-          />
           {emptyMsg ? (
             <p id="msg-empty" className="font-semibold text-danger-ink">
               <span aria-hidden="true">✕ </span>
               {emptyMsg}
             </p>
           ) : null}
-          <div className="stack">
-            <button
-              type="submit"
-              className="btn btn-primary m-press"
-              aria-disabled={busy}
-              onClick={(e) => {
-                if (busy) e.preventDefault();
-              }}
-            >
-              {busy ? "กำลังทำงาน…" : "ส่งเรื่องนี้"}
-            </button>
-            {voiceOk ? (
-              <button
-                type="button"
-                className="btn m-press m-hover"
-                aria-pressed={voice === "recording"}
-                aria-disabled={voice === "transcribing"}
-                onClick={() => void toggleVoice()}
-              >
-                {voice === "recording" ? "พูดจบแล้ว" : voice === "transcribing" ? "กำลังแปลงเสียง…" : "พูดแทนพิมพ์"}
-              </button>
-            ) : null}
-          </div>
           {voiceNote ? (
             <p className="t-small text-ok-ink">
               <span aria-hidden="true">✓ </span>
               {voiceNote}
             </p>
           ) : null}
-          {voiceOk ? (
-            <p className="t-small text-muted">
-              เสียงที่พูดจะถูกส่งไปให้บริการแปลงเสียงเป็นข้อความของ OpenAI แล้วข้อความจะขึ้นในช่องด้านบนให้แก้ได้ พูดได้ครั้งละไม่เกิน 1 นาที ยังไม่ส่งเรื่องจนกว่าคุณจะกด “ส่งเรื่องนี้”
-            </p>
-          ) : null}
         </form>
-
-        <div>
-          <h3 className="t-body-lg font-semibold">ลองใช้ตัวอย่าง</h3>
-          <ul className="stack mt-1">
-            {EXAMPLES.map((ex) => (
-              <li key={ex}>
-                <button
-                  type="button"
-                  className="btn m-press m-hover"
-                  onClick={() => {
-                    setText(ex);
-                    setEmptyMsg("");
-                    textRef.current?.focus();
-                  }}
-                >
-                  {ex}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <nav aria-labelledby="services-h">
-          <h3 id="services-h" className="t-body-lg font-semibold">
-            {fallback ? "เลือกเรื่องจากปุ่มได้เลย" : "หรือเลือกเรื่องจากปุ่ม"}
-          </h3>
-          <ul className="mt-1 grid gap-[var(--target-gap)] sm:grid-cols-2">
-            {SERVICES.map((s, i) => (
-              <li key={s.id}>
-                <button
-                  ref={i === 0 ? firstServiceRef : undefined}
-                  type="button"
-                  className="btn m-press m-hover w-full"
-                  aria-disabled={busy}
-                  onClick={() => pickService(s)}
-                >
-                  {s.label}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        <div
-          role="alert"
-          className={alertText ? "rounded-[var(--radius-control)] border-2 border-danger-ink p-4 font-semibold" : undefined}
-        >
-          {alertText}
-        </div>
-      </section>
-
-      <section aria-labelledby="trace-h" className="grid gap-4">
-        <h2 id="trace-h" className="t-h2">
-          ขั้นตอนที่ระบบทำ
-        </h2>
-        <StepTrace records={records} loading={busy} />
-      </section>
-
-      <ResultPanel key={replyId} response={response} busy={busy} onChoose={chooseOption} />
+      </div>
 
       <p role="status" className="sr-only">
         {status}
       </p>
 
-      <footer className="t-small text-muted border-t border-line pt-4">
+      <footer className="notice t-small">
         {footer}
         {latestVerified ? <p>ข้อมูลหน่วยงานตรวจล่าสุดเมื่อ {formatThaiDate(latestVerified)}</p> : null}
       </footer>
-    </>
+    </div>
   );
 }

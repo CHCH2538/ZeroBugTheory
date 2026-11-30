@@ -55,7 +55,7 @@ Rules for the slide:
 
 ## The look in one paragraph
 
-A light grey page carrying near-black panels, with one hot orange accent. Type is Inter at medium weight, with small monospace labels for technical metadata. It reads as an instrument panel: quiet surfaces, one loud colour, numbers and timings set in mono.
+A chat app called ที่เดียว. A warm cream page, white cards with beige edges, and one dark teal-green accent for the main action. The user's words sit in a pale green bubble on the right; each reply is a full-width white card with its AI step trace below it. Text size is the user's choice (A- / A / A+, 18, 20 or 24px body, kept after reload). This palette replaced the original grey, black and orange one on the team's request for the chat redesign (30 November); the token names stayed the same, so every component picked it up, and every pairing passes `contrast.mjs`.
 
 ## Colour rules
 
@@ -63,18 +63,20 @@ A light grey page carrying near-black panels, with one hot orange accent. Type i
 |---|---|---|
 | Page background | `--bg` | |
 | Text on the page | `--ink`, `--muted` | |
-| Panels and cards | `--surface` | Dark. Add class `surface`. |
-| Text inside panels | `--on-surface`, `--on-surface-muted` | Never `--ink` here. |
-| Main action fill | `--accent` with `--on-accent` text | Dark text on orange. White text fails contrast at body size. |
-| Orange text or link on the page | `--accent-ink` | Never `--accent` on `--bg`. |
-| Orange text inside panels | `--accent` | |
+| Panels and cards | `--surface` | White with a `--line` edge. Add class `surface`. |
+| Text inside panels | `--on-surface`, `--on-surface-muted` | |
+| Main action fill | `--accent` with `--on-accent` text | White on dark green, 8.0:1. |
+| Selected toggle (text size), user bubble | `--accent-soft` with a 2px `--accent` border | |
+| Footer notice strip | `--notice-bg` | |
+| Green text or link on the page | `--accent-ink` | |
+| Green text inside cards | `--accent` | |
 | Dividers | `--line`, `--line-on-surface` | Decorative only. |
 | Input and control borders | `--line-strong`, `--line-on-surface-strong` | |
 | Input background on the page | `--field` | |
 | Step succeeded, warning, failed | `--ok`, `--warn`, `--danger` in panels; the `-ink` versions on the page | |
 
-- One accent. Orange marks the single main action and the step that is running. Do not use it for decoration.
-- `--accent` and `--danger` are close in hue. A failed state always carries an icon and a word, never colour alone.
+- One accent. Green marks the main actions (speak, send) and selected states. Do not use it for decoration.
+- Green reads as "fine", so urgent never uses it: the urgent card has a 4px `--danger` border, a warning icon and "ด่วน". A failed state always carries an icon and a word, never colour alone.
 - Do not add colours. If a new role is needed, add a token to `tokens.css` first, add the pairing to `.kiro/skills/inclusive-design/scripts/contrast.mjs`, and run it.
 - Under forced colours (Windows contrast themes) backgrounds and shadows are replaced. `tokens.css` gives `.surface` a system-colour border so panels keep their edge.
 
@@ -108,10 +110,12 @@ The three families are loaded with `next/font/google` in `src/app/layout.tsx`: I
 ## Components
 
 - **Every target:** at least `--target-min` (48px) tall and wide, `--target-gap` apart.
-- **Primary button:** `--accent` fill, `--on-accent` text, `--radius-control`, weight 600. One per screen: the send button.
+- **Primary button:** `--accent` fill, `--on-accent` text, `--radius-control`, weight 600. The big "กดแล้วพูดเล่าเรื่อง" button on the welcome screen, and the send button.
+- **Suggestion cards (welcome screen):** white, `--line-strong` border, an icon, a bold title and a one-line subtitle. Each sends its service into the real pipeline.
+- **Message box:** pinned to the bottom only during a conversation and only on screens 700px or taller, so it never covers the focused control when zoomed. The send button says "ส่ง" next to its arrow; the speak button says "พูด".
 - **Big home buttons:** secondary style, full width, `t-body-lg`, an icon and a word each.
 - **Answer options:** secondary style, full width on a phone.
-- **Urgent card:** a dark panel (`surface`) with a 4px `--accent` border, a warning icon and the word "ด่วน" in its heading. Not an orange fill: the fill belongs to the send button, and orange is close to `--danger`.
+- **Urgent card:** a white card (`surface`) with a 4px `--danger` border, a warning icon and the word "ด่วน" in its heading. Never a red fill.
 - **Secondary button:** transparent, 1px `--line-strong` border (or `--line-on-surface-strong` in a panel).
 - **Step row (in a panel):** mono `t-label` for timing and step number, sans for the step name, status badge as a pill, output below in `--on-surface-muted`.
 - **Status badge:** pill, icon plus word, coloured with the status tokens.

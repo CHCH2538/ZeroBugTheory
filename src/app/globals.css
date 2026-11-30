@@ -59,11 +59,65 @@
 .row-target input[type="checkbox"] { flex: none; width: 1.5rem; height: 1.5rem; margin-top: 0.25rem; accent-color: var(--accent); }
 .stack { display: flex; flex-wrap: wrap; gap: var(--target-gap); }
 
-/* ---- Page frame: one column, readable at 320px and 400% zoom ---- */
-.page {
-  display: grid; gap: var(--space-8); align-content: start;
-  width: 100%; max-width: var(--content-max); margin-inline: auto;
-  padding: var(--space-4);
+/* ---- Page frame: one chat column, readable at 320px and 400% zoom ---- */
+.app-header {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3);
+  width: 100%; max-width: var(--chat-max); margin-inline: auto; padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--line);
 }
-@media (min-width: 640px) { .page { padding: var(--space-8) var(--space-6); } }
+.size-btn { min-width: var(--target-min); padding-inline: var(--space-3); background: var(--field); }
+.size-btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+.page {
+  flex: 1; display: flex; flex-direction: column;
+  width: 100%; max-width: var(--chat-max); margin-inline: auto;
+  padding: var(--space-6) var(--space-4) 0;
+}
 .page, .page * { overflow-wrap: anywhere; }
+.chat { flex: 1; display: flex; flex-direction: column; gap: var(--space-6); }
+
+/* Welcome */
+.btn-hero { width: 100%; min-height: 4.5rem; border-radius: var(--radius-card); font-size: var(--text-h3); }
+.suggest {
+  display: flex; align-items: center; gap: var(--space-4); width: 100%; min-height: var(--target-min);
+  padding: var(--space-4); text-align: left; cursor: pointer;
+  background: var(--field); color: var(--ink);
+  border: 1px solid var(--line-strong); border-radius: var(--radius-card);
+}
+.suggest[aria-disabled="true"] { cursor: not-allowed; border-style: dashed; }
+@media (hover: hover) and (pointer: fine) { .suggest:hover, .btn:hover { border-color: var(--accent); } }
+
+/* Thread: the user's words on the right in a soft bubble, the system's reply as full-width cards */
+.bubble-user {
+  justify-self: end; max-width: min(85%, 36rem);
+  padding: var(--space-3) var(--space-4);
+  background: var(--accent-soft); color: var(--ink);
+  border: 1px solid var(--accent); border-radius: var(--radius-card) var(--radius-card) var(--space-1) var(--radius-card);
+  font-size: var(--text-body-lg); white-space: pre-wrap;
+}
+.trace > .trace-summary {
+  display: flex; align-items: center; min-height: var(--target-min); width: fit-content;
+  padding: var(--space-2) var(--space-4); cursor: pointer;
+  border: 1px solid var(--line-strong); border-radius: var(--radius-pill); background: var(--field);
+  font-size: var(--text-small); font-weight: var(--weight-semibold);
+}
+
+/* Composer: pinned to the bottom only on tall screens, so it never covers a focused control when zoomed */
+.composer { margin-top: auto; padding-block: var(--space-4); background: var(--bg); }
+/* Welcome screen: not pinned, so it never hides the suggestion cards. */
+@media (min-height: 700px) {
+  .composer-pinned { position: sticky; bottom: 0; z-index: 1; border-top: 1px solid var(--line); }
+  html { scroll-padding-bottom: 11rem; }
+}
+.send-btn { flex: none; align-self: stretch; padding-inline: var(--space-3); }
+
+/* Footer notice strip */
+.notice {
+  display: grid; gap: var(--space-2);
+  margin-inline: calc(var(--space-4) * -1); padding: var(--space-4);
+  background: var(--notice-bg); color: var(--ink);
+}
+.notice .link { min-height: auto; display: inline; }
+
+@media (forced-colors: active) {
+  .bubble-user, .suggest, .size-btn[aria-pressed="true"] { border: 2px solid CanvasText; }
+}
