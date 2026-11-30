@@ -7,5 +7,5 @@ export function cutToFit(lines: string[], navUrl: string, maxLen = 2000): string
     if (next.length + reserve > maxLen) break;
     out = next;
   }
-  return out ? `${out}\n${navUrl}` : navUrl;
+  return navUrl ? (out ? `${out}\n${navUrl}` : navUrl) : out;
 }
