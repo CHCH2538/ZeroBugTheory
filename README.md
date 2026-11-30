@@ -1,4 +1,10 @@
 # ZeroBugTheory
+Bangkok Flow: a single-page Thai chat app. A resident describes a government-service problem in one sentence (typed or spoken). The app picks the service, asks at most two sorting questions, and returns a checklist with sources, the nearest offices, and link buttons for navigation, calendar and LINE sharing. It is built for older users, screen reader and keyboard users, and caregivers (WCAG 2.2 AA floor).
+
+## Status
+- Done: scaffold, design tokens, minimal Thai page deployed to Vercel, specs (`.kiro/specs/bangkok-flow-mvp/`), prepared service catalog.
+- Not built yet: the AI pipeline, `POST /api/pipeline`, catalog loading into Supabase, the chat UI.
+- This section is updated as tasks finish.
 
 ## How it works
 
