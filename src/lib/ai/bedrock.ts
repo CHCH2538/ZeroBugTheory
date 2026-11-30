@@ -21,6 +21,7 @@ export async function callStructured<S extends z.ZodType>(opts: {
   messages: Msg[];
   schema: S;
   maxTokens?: number;
+  timeoutMs?: number;
   signal?: AbortSignal;
   check?: (value: z.infer<S>) => string | null;
 }): Promise<z.infer<S>> {
@@ -28,7 +29,7 @@ export async function callStructured<S extends z.ZodType>(opts: {
   let messages = opts.messages.map(toJson);
   let lastProblem = "";
   for (let attempt = 0; attempt < 2; attempt++) {
-    const timeout = AbortSignal.timeout(TIMEOUT_MS);
+    const timeout = AbortSignal.timeout(opts.timeoutMs ?? TIMEOUT_MS);
     const signal = opts.signal ? AbortSignal.any([timeout, opts.signal]) : timeout;
     let value: z.infer<S> | null = null;
     try {

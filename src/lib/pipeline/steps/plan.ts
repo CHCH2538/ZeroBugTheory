@@ -54,6 +54,7 @@ export async function planStep(retrieved: Retrieved, signal?: AbortSignal): Prom
     messages: [{ role: "user", content }],
     schema: planModelSchema,
     maxTokens: 2048,
+    timeoutMs: 45_000, // the plan copies every step's text for two cards; it takes over 15 s on Bedrock
     signal,
     check: (out) => {
       if (out.cards.length === 0) return "ไม่มีการ์ดเลย";
