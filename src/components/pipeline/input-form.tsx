@@ -61,23 +61,13 @@ function isStreamLine(v: unknown): v is StreamLine {
   return false;
 }
 
-// ---- Speech input (SpeechRecognition is not in TypeScript's DOM types) ----
-type Recognition = {
-  lang: string;
-  interimResults: boolean;
-  continuous: boolean;
-  onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
-  onerror: ((e: { error: string }) => void) | null;
-  onend: (() => void) | null;
-  start(): void;
-  stop(): void;
-};
-function recognitionCtor(): unknown {
-  if (typeof window === "undefined") return undefined;
-  return Reflect.get(window, "SpeechRecognition") ?? Reflect.get(window, "webkitSpeechRecognition");
-}
+// ---- Speech input: record in the browser, the server turns it into text (POST /api/transcribe) ----
+const MAX_RECORD_MS = 60_000; // keeps one upload well under the host's 4.5 MB cap
 const noopSubscribe = () => () => {};
-const hasSpeechInput = () => typeof recognitionCtor() === "function";
+const hasSpeechInput = () =>
+  typeof window !== "undefined" && typeof MediaRecorder === "function" && typeof navigator.mediaDevices?.getUserMedia === "function";
+type Voice = "idle" | "recording" | "transcribing";
+type Recording = { rec: MediaRecorder; stream: MediaStream; timer: number; keep: boolean };
 
 export function InputForm({ footer }: { footer: ReactNode }) {
   const [text, setText] = useState("");
@@ -91,21 +81,23 @@ export function InputForm({ footer }: { footer: ReactNode }) {
   const [alertText, setAlertText] = useState("");
   const [emptyMsg, setEmptyMsg] = useState("");
   const [fallback, setFallback] = useState(false);
-  const [listening, setListening] = useState(false);
+  const [voice, setVoice] = useState<Voice>("idle");
+  const [voiceNote, setVoiceNote] = useState("");
   const textRef = useRef<HTMLTextAreaElement>(null);
   const firstServiceRef = useRef<HTMLButtonElement>(null);
-  const recRef = useRef<Recognition | null>(null);
+  const recRef = useRef<Recording | null>(null);
   const voiceOk = useSyncExternalStore(noopSubscribe, hasSpeechInput, () => false);
 
   useEffect(() => {
     if (fallback) firstServiceRef.current?.focus();
   }, [fallback]);
-  useEffect(() => () => recRef.current?.stop(), []);
+  useEffect(() => () => stopRecording(false), []);
 
   async function send(messages: Msg[], opts: { serviceId?: ServiceId; clearText?: boolean }) {
     if (busyRef.current) return;
     busyRef.current = true;
-    recRef.current?.stop();
+    stopRecording(false); // sending now: a half-finished recording is dropped, never sent later
+    setVoiceNote("");
     setBusy(true);
     setRecords([]);
     setResponse(null);
@@ -220,43 +212,99 @@ export function InputForm({ footer }: { footer: ReactNode }) {
     void send([{ role: "user", content: s.label }], { serviceId: s.id });
   }
 
-  function toggleVoice() {
-    if (listening) {
-      recRef.current?.stop();
+  // keep = true: turn what was recorded into text. false: throw it away (send pressed, page left).
+  function stopRecording(keep: boolean) {
+    const r = recRef.current;
+    if (!r) return;
+    recRef.current = null;
+    r.keep = keep;
+    window.clearTimeout(r.timer);
+    if (r.rec.state !== "inactive") r.rec.stop();
+    r.stream.getTracks().forEach((t) => t.stop());
+    setVoice(keep ? "transcribing" : "idle");
+  }
+
+  async function transcribeAudio(audio: Blob) {
+    setVoice("transcribing");
+    setStatus("กำลังแปลงเสียงเป็นข้อความ…");
+    try {
+      const form = new FormData();
+      form.append("audio", audio);
+      const res = await fetch("/api/transcribe", { method: "POST", body: form });
+      const body: unknown = await res.json().catch(() => null);
+      if (!res.ok) {
+        const msg = isObj(body) && isObj(body.error) && typeof body.error.message === "string" ? body.error.message : null;
+        setAlertText(msg ?? "แปลงเสียงไม่ได้ตอนนี้ พิมพ์แทนหรือกดปุ่มเรื่องที่ต้องการได้เลย");
+        setStatus("");
+        return;
+      }
+      if (!isObj(body) || typeof body.text !== "string" || typeof body.ms !== "number") throw new Error("bad transcribe body");
+      const said = body.text.trim();
+      if (!said) {
+        setAlertText("ไม่ได้ยินเสียงพูด ลองกดแล้วพูดอีกครั้ง หรือพิมพ์แทนได้เลย");
+        setStatus("");
+        return;
+      }
+      setText((t) => `${t}${t && !t.endsWith(" ") ? " " : ""}${said}`.slice(0, MAX_TEXT));
+      setEmptyMsg("");
+      const seconds = (body.ms / 1000).toFixed(1);
+      setVoiceNote(`แปลงเสียงเป็นข้อความแล้ว ใช้เวลา ${seconds} วินาที ตรวจและแก้ข้อความในช่องได้ก่อนกด “ส่งเรื่องนี้”`);
+      setStatus("แปลงเสียงแล้ว ตรวจข้อความในช่องก่อนกดส่ง");
+      textRef.current?.focus();
+    } catch (err) {
+      console.error("transcribe request failed", err);
+      setAlertText("แปลงเสียงไม่ได้ตอนนี้ พิมพ์แทนหรือกดปุ่มเรื่องที่ต้องการได้เลย");
+      setStatus("");
+    } finally {
+      setVoice("idle");
+    }
+  }
+
+  async function toggleVoice() {
+    if (voice === "transcribing") return;
+    if (voice === "recording") return stopRecording(true);
+    setAlertText("");
+    setVoiceNote("");
+    let stream: MediaStream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch (err) {
+      const name = err instanceof DOMException ? err.name : "";
+      setAlertText(
+        name === "NotAllowedError" || name === "SecurityError"
+          ? "ใช้ไมโครโฟนไม่ได้ เพราะยังไม่ได้อนุญาต พิมพ์แทนได้เลย"
+          : name === "NotFoundError"
+            ? "ไม่พบไมโครโฟน พิมพ์แทนได้เลย"
+            : "เปิดไมโครโฟนไม่สำเร็จ พิมพ์แทนหรือกดปุ่มเรื่องที่ต้องการได้เลย",
+      );
       return;
     }
-    const Ctor = recognitionCtor();
-    if (typeof Ctor !== "function") return;
     try {
-      const rec: Recognition = Reflect.construct(Ctor, []);
-      rec.lang = "th-TH";
-      rec.interimResults = false;
-      rec.continuous = false;
-      rec.onresult = (e) => {
-        const said = Array.from(e.results, (r) => r[0]?.transcript ?? "").join(" ").trim();
-        if (said) setText((t) => `${t}${t && !t.endsWith(" ") ? " " : ""}${said}`.slice(0, MAX_TEXT));
+      const rec = new MediaRecorder(stream);
+      const chunks: Blob[] = [];
+      const r: Recording = { rec, stream, keep: false, timer: window.setTimeout(() => stopRecording(true), MAX_RECORD_MS) };
+      rec.ondataavailable = (e) => {
+        if (e.data.size > 0) chunks.push(e.data);
       };
-      rec.onerror = (e) => {
-        setAlertText(
-          e.error === "not-allowed" || e.error === "service-not-allowed"
-            ? "ใช้ไมโครโฟนไม่ได้ เพราะยังไม่ได้อนุญาต พิมพ์แทนได้เลย"
-            : e.error === "no-speech"
-              ? "ไม่ได้ยินเสียง ลองพูดอีกครั้ง หรือพิมพ์แทนได้เลย"
-              : "ฟังเสียงไม่สำเร็จ พิมพ์แทนหรือกดปุ่มเรื่องที่ต้องการได้เลย",
-        );
+      rec.onstop = () => {
+        if (!r.keep) return;
+        const audio = new Blob(chunks, { type: rec.mimeType || chunks[0]?.type || "" });
+        if (audio.size === 0) {
+          setVoice("idle");
+          setStatus("");
+          setAlertText("ไม่ได้ยินเสียงพูด ลองกดแล้วพูดอีกครั้ง หรือพิมพ์แทนได้เลย");
+          return;
+        }
+        void transcribeAudio(audio);
       };
-      rec.onend = () => {
-        setListening(false);
-        setStatus("");
-      };
-      recRef.current = rec;
-      setAlertText("");
+      recRef.current = r;
       rec.start();
-      setListening(true);
-      setStatus("กำลังฟัง… กดอีกครั้งเพื่อหยุด");
+      setVoice("recording");
+      setStatus("กำลังอัดเสียง… พูดได้เลย กดอีกครั้งเมื่อพูดจบ");
     } catch (err) {
-      console.error("speech start failed", err);
-      setAlertText("ฟังเสียงไม่สำเร็จ พิมพ์แทนหรือกดปุ่มเรื่องที่ต้องการได้เลย");
+      console.error("recorder start failed", err);
+      stream.getTracks().forEach((t) => t.stop());
+      setAlertText("อัดเสียงไม่สำเร็จ พิมพ์แทนหรือกดปุ่มเรื่องที่ต้องการได้เลย");
     }
   }
 
@@ -315,14 +363,26 @@ export function InputForm({ footer }: { footer: ReactNode }) {
               {busy ? "กำลังทำงาน…" : "ส่งเรื่องนี้"}
             </button>
             {voiceOk ? (
-              <button type="button" className="btn m-press m-hover" aria-pressed={listening} onClick={toggleVoice}>
-                {listening ? "หยุดฟัง" : "พูดแทนพิมพ์"}
+              <button
+                type="button"
+                className="btn m-press m-hover"
+                aria-pressed={voice === "recording"}
+                aria-disabled={voice === "transcribing"}
+                onClick={() => void toggleVoice()}
+              >
+                {voice === "recording" ? "พูดจบแล้ว" : voice === "transcribing" ? "กำลังแปลงเสียง…" : "พูดแทนพิมพ์"}
               </button>
             ) : null}
           </div>
+          {voiceNote ? (
+            <p className="t-small text-ok-ink">
+              <span aria-hidden="true">✓ </span>
+              {voiceNote}
+            </p>
+          ) : null}
           {voiceOk ? (
             <p className="t-small text-muted">
-              เสียงที่พูดจะถูกส่งไปให้บริการแปลงเสียงเป็นข้อความของเบราว์เซอร์ก่อน แล้วข้อความจะขึ้นในช่องด้านบนให้แก้ได้ ยังไม่ส่งจนกว่าคุณจะกด “ส่งเรื่องนี้”
+              เสียงที่พูดจะถูกส่งไปให้บริการแปลงเสียงเป็นข้อความของ OpenAI แล้วข้อความจะขึ้นในช่องด้านบนให้แก้ได้ พูดได้ครั้งละไม่เกิน 1 นาที ยังไม่ส่งเรื่องจนกว่าคุณจะกด “ส่งเรื่องนี้”
             </p>
           ) : null}
         </form>
