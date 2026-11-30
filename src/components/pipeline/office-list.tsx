@@ -6,16 +6,17 @@ import { distanceKm } from "@/lib/shared/haversine";
 import { buildMapsUrl } from "@/lib/shared/links";
 import { safeHttpUrl, telHref } from "@/lib/shared/safe-url";
 import { formatFormula, minutesFor } from "@/lib/shared/travel";
+import demoLocations from "../../../data/demo-locations.json";
 
 type Place = { id: string; name: string; lat: number; lng: number };
 type Origin = { label: string; lat: number; lng: number };
 
-// TODO(USER): coordinates not supplied yet. Add { id, name, lat, lng } for Siam and Asok from a cited source, and list it in the README.
-const DEMO_LOCATIONS: Place[] = [];
+// Fallback only; real GPS is the primary path. Names already start with "ตำแหน่งจำลอง". Source: README "Data sources".
+const DEMO_LOCATIONS: Place[] = demoLocations;
 
 const POLICE_AGENCY = "police_metro";
 const GOVERNMENT_HOTLINE = "1555";
-const simLabel = (p: Place) => `ตำแหน่งจำลอง: ${p.name}`;
+const simLabel = (p: Place) => p.name;
 
 type Row = { office: Office; km: number | null };
 

@@ -14,7 +14,7 @@ Rules that apply to every task:
 
 ## Tasks
 
-- [ ] 1. Deploy a minimal page to production first
+- [x] 1. Deploy a minimal page to production first
   - [x] 1.1 Replace `src/app/page.tsx` with a minimal Thai page (one `<h1>`, one line of text) and check `src/app/layout.tsx` has `<html lang="th">` and a Thai `<title>`
     - Page must not import `src/lib/env.ts` (it throws on missing variables)
     - Run `npm run build` and commit
@@ -29,7 +29,7 @@ Rules that apply to every task:
     - Remind the user of `GOOGLE_MAPS_SERVER_KEY` too, but it is local only and is never added to Vercel
     - Wait for the user to confirm before task 2.4 and task 3.20
     - Skill: backend
-  - [-] 1.4 Deploy the blank page to production and confirm it
+  - [x] 1.4 Deploy the blank page to production and confirm it
     - Use the Vercel MCP `create_deployment` (no git remote exists yet, so no git-triggered deploy); use `vercel deploy --prod` only if the MCP cannot upload the project
     - Confirm the production URL with `get_deployment`, open it with `web_fetch_vercel_url`, and read `get_runtime_logs` for errors
     - Record the production URL in the README
@@ -37,31 +37,31 @@ Rules that apply to every task:
     - Skill: backend
 
 - [ ] 2. Supabase schema and catalog data
-  - [ ] 2.1 Create the migration and apply it through the Supabase MCP
+  - [x] 2.1 Create the migration and apply it through the Supabase MCP
     - Create `supabase/migrations/<timestamp>_bangkok_flow_catalog.sql` with `supabase migration new bangkok_flow_catalog`, adapted from `bangkok-flow-catalog/db/schema.sql`: tables `agencies`, `services`, `service_links`, `hotlines`, `offices` with `lat` and `lng` as `double precision`; no PostGIS, no `jurisdictions`, no `find_police_station` or `nearest_offices`, no pgvector
     - Enable row level security on every table and create no policy
     - Apply with the MCP `apply_migration`; check with `list_tables` and `get_advisors` (security) and fix any finding
     - _Requirements: 28.2, 28.3, 28.4, 22.7_
     - Skill: backend
-  - [ ] 2.2 Copy the catalog into `/data` and write the README "Data sources" section
+  - [x] 2.2 Copy the catalog into `/data` and write the README "Data sources" section
     - `cp` `services.json`, `agencies.json`, `hotlines.json`, `offices.csv` from `bangkok-flow-catalog/catalog/` to `data/`
     - README lists each dataset with source URL, download date, `verified_level`, the `last_verified` rule, that all six services are `secondary_sources`, the open gaps from Requirement 22.10, the TomTom 19.1 km/h source, the Google Maps terms note on keeping `lat`/`lng`, and the two Demo_Locations once supplied
     - Do not invent any value; if a source URL or date is missing from the catalog README, write "not recorded" and flag it
     - _Requirements: 22.1, 22.4, 22.9, 22.10, 28.1, 29.7, 16.5_
     - Skill: backend
-  - [ ] 2.3 Write `scripts/load-catalog.mjs`
+  - [x] 2.3 Write `scripts/load-catalog.mjs`
     - Reads the four `/data` files, validates each row with zod (own schemas in the script; `shortcut:` duplicated from `schema.ts` because `.mjs` cannot import `.ts`), assigns Item_Ids `<service_id>.<list_name>[<index>]`, upserts by primary key through `supabase-js`
     - Stops and names the row id on a failed row; prints row counts only, never an env value
     - Offices without `lat`/`lng` load with null coordinates
     - _Requirements: 28.5, 28.6, 28.8, 5.7, 22.6_
     - Skill: backend
-  - [ ] 2.4 Run the load and verify through the Supabase MCP
+  - [x] 2.4 Run the load and verify through the Supabase MCP
     - Run `node --env-file=.env.local scripts/load-catalog.mjs`
     - Verify with `execute_sql` counts (expect 6 services, 7 agencies, 6 hotlines, 156 offices) and `get_advisors`
     - Needs task 1.3 done
     - _Requirements: 28.5, 22.7_
     - Skill: backend
-  - [ ] 2.6 Make sure `.env.example` lists the name `GOOGLE_MAPS_SERVER_KEY` with no value, marked "used only by scripts/geocode.mjs"
+  - [x] 2.6 Make sure `.env.example` lists the name `GOOGLE_MAPS_SERVER_KEY` with no value, marked "used only by scripts/geocode.mjs"
     - Edit `.env.example` only (names and comments); never read or edit `.env.local`
     - _Requirements: 29.3, 23.15_
     - Skill: backend
@@ -72,22 +72,22 @@ Rules that apply to every task:
     - _Requirements: 29.1, 29.2, 29.4, 29.5, 27.6, 22.2_
     - Skill: backend
 
-- [ ] 3. Server pipeline (thin vertical slice, D2 first)
+- [x] 3. Server pipeline (thin vertical slice, D2 first)
   - [x] 3.1 Install the dependencies the design needs
     - Run `npm view` on `zod`, `@aws-sdk/client-bedrock-runtime`, `@supabase/supabase-js`, `server-only` and install only those not already in `package.json`; remove `@anthropic-ai/sdk`; commit `package-lock.json`
     - Read the installed types of `@aws-sdk/client-bedrock-runtime` (`ConverseCommand`, `toolConfig`, `toolChoice`, `toolUse`) and `z.toJSONSchema` in zod before step code
     - _Requirements: 23.11_
     - Skill: backend
-  - [ ] 3.2 Write `src/lib/pipeline/schema.ts`
+  - [x] 3.2 Write `src/lib/pipeline/schema.ts`
     - Input schema (max 10 messages, 500 characters each), `StepRecord`, the four-kind `Response`, `Service`, `Office`, `Hotline`, `Condition`, `PlanCard`, all types via `z.infer`
     - Service_Id and Condition enums copied from the actual values in `data/services.json`, not from memory
     - _Requirements: 2.1, 2.2, 4.2, 4.3, 5.8_
     - Skill: backend
-  - [ ] 3.3 Write `src/lib/env.ts`, `src/lib/ai/bedrock.ts`, `src/lib/db/supabase.ts`
+  - [x] 3.3 Write `src/lib/env.ts`, `src/lib/ai/bedrock.ts`, `src/lib/db/supabase.ts`
     - Each starts with `import "server-only";`; `env.ts` is the only reader of `process.env`, exports `AI_PROVIDER`, `AWS_REGION`, `BEDROCK_MODEL_ID`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, throws a clear server-side error if `AI_PROVIDER` is not `bedrock`, and checks `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` exist without exporting them (the SDK reads them); `VERCEL_OIDC_TOKEN` is not read; no `NEXT_PUBLIC_`; `GOOGLE_MAPS_SERVER_KEY` is not exported
     - _Requirements: 23.1, 23.15_
     - Skill: backend
-  - [ ] 3.4 Write the pure shared code in `src/lib/shared/`
+  - [x] 3.4 Write the pure shared code in `src/lib/shared/`
     - `haversine.ts`, `travel.ts` (19.1 km/h constant, round up), `links.ts` (`URLSearchParams`, fixed hosts), `mask.ts`, `line-text.ts`, `item-id.ts`, `staleness.ts`
     - _Requirements: 3.2, 7.4, 10.3, 11.1, 12.2, 13.3, 13.5, 16.1, 16.2, 16.5, 8.8, 5.7_
     - Skill: backend
@@ -120,27 +120,27 @@ Rules that apply to every task:
     - **Property 7: Item_Id assignment is unique and parses back to its parts**
     - **Validates: Requirements 5.7, 22.7**
     - Skill: backend
-  - [ ] 3.12 Write `src/lib/db/catalog.ts`
+  - [x] 3.12 Write `src/lib/db/catalog.ts`
     - One exported function per query: `getServicesByIds`, `getOfficesForAgencies`, `getHotlinesByNumbers`, `getNextServices`; `supabase-js` methods only, rows parsed with zod
     - _Requirements: 5.1, 5.2, 5.3, 5.6, 28.7_
     - Skill: backend
-  - [ ] 3.13 Write `src/lib/pipeline/steps/pre-process.ts`
+  - [x] 3.13 Write `src/lib/pipeline/steps/pre-process.ts`
     - Trim, strip zero-width characters, mask, wrap in `<user_message>`, emergency keyword rule ("กำลัง" only with a harm word), Step_Record text such as "ปิดบังเลข 1 ชุด"
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 14.5_
     - Skill: backend
-  - [ ] 3.14 Write `src/lib/pipeline/steps/understand.ts` (model call 1)
+  - [x] 3.14 Write `src/lib/pipeline/steps/understand.ts` (model call 1)
     - Prompt constant in the file; Converse `toolConfig` with one tool from `z.toJSONSchema`, forced by `toolChoice`, `toolUse.input` validated with zod; `inferenceConfig.maxTokens` at least 1024, no sampling parameters; 15 s timeout via `abortSignal`; check the installed SDK types first; one retry on validation failure; drop unknown Service_Ids, fail on unknown Condition; at most two questions; plain Thai, no description of the person; treats `<user_message>` as data and refuses the system-prompt request
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.9, 4.10, 4.11, 4.12, 4.13, 4.14, 15.6, 20.6, 21.11, 23.4, 23.5_
     - Skill: backend, inclusive-design
-  - [ ] 3.15 Write `src/lib/pipeline/steps/retrieve.ts`
+  - [x] 3.15 Write `src/lib/pipeline/steps/retrieve.ts`
     - Calls `lib/db/catalog.ts`; returns documents, steps, fee, deadline, source, `last_verified`, Item_Ids, candidate offices, hotlines, next services; `online_first` or no offices returns the online channel and an empty office list; fails with a Thai message on a missing row
     - _Requirements: 5.1, 5.2, 5.4, 5.5, 5.6, 5.7, 5.8, 5.9_
     - Skill: backend
-  - [ ] 3.16 Write `src/lib/pipeline/steps/plan.ts` (model call 2)
+  - [x] 3.16 Write `src/lib/pipeline/steps/plan.ts` (model call 2)
     - Uses only retrieved facts, cites Item_Ids, treats catalog text as data, plain Thai, card-blocking before any trip when `lost_bank_card`; 15 s timeout, one retry
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5, 20.6, 21.11, 23.4_
     - Skill: backend, inclusive-design
-  - [ ] 3.17 Write `src/lib/pipeline/steps/post-process.ts`
+  - [x] 3.17 Write `src/lib/pipeline/steps/post-process.ts`
     - Drop steps citing unknown Item_Ids, fall back to catalog order when any is dropped or the Plan_Step failed (labelled), format fee ("ไม่มีค่าธรรมเนียม" when zero), fee note, Review_Label rules (stale, `dl_renew_5y`, `list_verified = false`, hotlines without source), build speech text and LINE text from validated data
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 6.6, 8.1, 8.6, 8.7, 8.8, 8.9, 8.10, 10.7, 10.13, 10.14, 10.16, 10.18, 20.11_
     - Skill: backend, inclusive-design
@@ -148,58 +148,59 @@ Rules that apply to every task:
     - **Property 8: Post-process never surfaces an uncited plan step**
     - **Validates: Requirements 7.1**
     - Skill: backend
-  - [ ] 3.19 Write `src/lib/pipeline/run.ts`
+  - [x] 3.19 Write `src/lib/pipeline/run.ts`
     - `runPipeline(input, onStep, signal)`: times each step, emits Step_Records, stops after a failed step with no final line, skips later steps on emergency or on `question`/`unsupported`, falls back to catalog order when Plan_Step fails, honours the abort signal, never makes a third model call
     - A request that would need a third model call is blocked with a controlled Thai message, not dropped silently
     - _Requirements: 2.4, 2.5, 2.6, 2.7, 2.10, 3.3, 6.6, 23.4, 23.8, 23.14_
     - Skill: backend
-  - [ ] 3.20 Write `src/app/api/pipeline/route.ts`
+  - [x] 3.20 Write `src/app/api/pipeline/route.ts`
     - Validate with zod (400 with Thai message), call `runPipeline`, stream NDJSON (`application/x-ndjson`), log detail only on the server, never the user's text; no prompts or SQL here; no `runtime` export
     - Read `node_modules/next/dist/docs/` route handler page first
     - Pass `request.signal` into `runPipeline`; keep no state between requests
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 2.10, 23.3, 23.8, 23.9_
     - Skill: backend
 
-- [ ] 4. Pipeline check on real input
-  - [ ] 4.1 Start `npm run dev` in the background and POST the D2 sentence and one different sentence to `/api/pipeline`
+- [x] 4. Pipeline check on real input
+  - [x] 4.1 Start `npm run dev` in the background and POST the D2 sentence and one different sentence to `/api/pipeline`
     - D2: "เมื่อกี้โดนหลอกโอนเงินไป 5,000" must select `online_fraud`; the second input must produce a different, input-driven result; send an empty message and confirm a friendly 400
     - Paste real output; fix failures; stop after two failed attempts at the same fix and report
     - _Requirements: 4.8, 2.3, 15.5_
     - Skill: backend
 
-- [ ] 5. UI slice and D2 in production
-  - [ ] 5.1 Write `src/components/pipeline/input-form.tsx` (`"use client"`)
+- [x] 5. UI slice and D2 in production
+  - [x] 5.1 Write `src/components/pipeline/input-form.tsx` (`"use client"`)
     - Labelled textarea (placeholder not a label), submit with `aria-disabled` while running, six service buttons (48px, 8px apart), reads the NDJSON stream line by line, keeps typed text until the server accepts it, friendly Thai messages for empty, failed and 429
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.8, 20.4, 21.3, 21.7, 23.10_
     - Skill: ui, inclusive-design
-  - [ ] 5.2 Write `src/components/pipeline/step-trace.tsx` and `step-row.tsx`
+  - [x] 5.2 Write `src/components/pipeline/step-trace.tsx` and `step-row.tsx`
     - Ordered list of five rows, `<h3>` each, icon + word + colour state, real `ms`, labelled plain-text output, disclosure button with `aria-expanded`, collapsed body `inert`, earlier output kept on failure, no timers
     - _Requirements: 17.1, 17.2, 17.3, 17.4, 17.5, 17.6, 20.10_
     - Skill: ui, inclusive-design
-  - [ ] 5.3 Write `result-panel.tsx`, `plan-card.tsx`, `checklist.tsx` in `src/components/pipeline/`
+  - [x] 5.3 Write `result-panel.tsx`, `plan-card.tsx`, `checklist.tsx` in `src/components/pipeline/`
     - Renders `question` (2 to 4 option buttons), `plan`, `unsupported` (hotlines 1111 and 1555 as `tel:`), native checkboxes, source link with date, Verified_Level text, Review_Label, orange urgent card as border plus the word "ด่วน", "ไม่ต้องเดินทาง" closing line for `online_fraud`, plain text only; `Result_Heading` with `tabIndex={-1}`
     - Every phone number gets a non-voice alternative: the Catalog online-report link for `online_fraud`; a TTRS relay entry only if the Catalog marks it verified
     - _Requirements: 1.3, 1.4, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.8, 8.9, 8.10, 15.1, 16.3, 16.4, 20.2, 20.3, 20.10, 20.11, 20.12, 24.2, 24.5, 23.6_
     - Skill: ui, inclusive-design
-  - [ ] 5.4 Rewrite `src/app/page.tsx` and style `src/app/globals.css`
+  - [x] 5.4 Rewrite `src/app/page.tsx` and style `src/app/globals.css`
     - One `<h1>`, one `<h2>` per zone, exactly one empty `role="status"` and one empty `role="alert"` at first render, footer notice with the latest `last_verified` date and the secondary-sources statement, tokens from `design/tokens.css` and `design/motion.css`, works at 320px and 400% zoom
     - Focus moves once to `Result_Heading` when the plan arrives
     - Honour `prefers-reduced-motion` and forced colours; animate only with `m-*` classes and tokens; keep the focus outline on every control
     - _Requirements: 1.5, 1.6, 1.7, 1.9, 20.1, 20.2, 20.3, 20.5, 21.1, 21.2, 21.4, 21.5, 21.6, 21.8, 21.9, 21.10_
     - Skill: ui, inclusive-design
-  - [ ] 5.5 Redeploy to production and run D2 on the production URL
+  - [x] 5.5 Redeploy to production and run D2 on the production URL
     - Deploy with the Vercel MCP, run D2 and one different input on the production URL, read `get_runtime_logs` and `get_runtime_errors`, paste real output
     - _Requirements: 24.2, 26.1, 26.2_
     - Skill: backend, ui
 
 - [ ] 6. D1: nearest offices and next service
-  - [ ] 6.1 **USER (blocker):** supply the two Demo_Location coordinates (Siam, Asok) with their source, and confirm the geocode review from task 2.5 is done
+  - [-] 6.1 **USER (blocker):** supply the two Demo_Location coordinates (BITEC, Asok) with their source, and confirm the geocode review from task 2.5 is done
     - Remind the user that `GOOGLE_MAPS_SERVER_KEY` and the geocode run are still needed for real distances
     - Agent adds the coordinates to `/data` and the README only after the user provides them
     - _Requirements: 22.2, 22.4, 27.6_
     - Skill: backend
   - [ ] 6.2 Write `src/components/pipeline/office-list.tsx` and wire it into `plan-card.tsx`
-    - "ใช้ตำแหน่งปัจจุบัน" asks for GPS only after the press; district drop-down and "จำลองตำแหน่ง" (Siam or Asok, labelled "ตำแหน่งจำลอง") always available; Haversine in the browser, two nearest per agency; location never sent to the server; offices without coordinates show "ยังไม่มีพิกัดของสถานที่นี้"; `hours_text` as written; "โทรยืนยันว่ารับผิดชอบพื้นที่นี้" on police stations; `tel:` link with a non-voice channel where the Catalog has one; hotline 1555 when a phone is missing; "นำทาง" link (F6); travel time with the formula; `online_fraud` time saved only when a location is set
+    - "ใช้ตำแหน่งปัจจุบัน" asks for GPS only after the press; district drop-down and "จำลองตำแหน่ง" (BITEC or Asok, labelled "ตำแหน่งจำลอง") always available; Haversine in the browser, two nearest per agency; location never sent to the server; offices without coordinates show "ยังไม่มีพิกัดของสถานที่นี้"; `hours_text` as written; "โทรยืนยันว่ารับผิดชอบพื้นที่นี้" on police stations; `tel:` link with a non-voice channel where the Catalog has one; hotline 1555 when a phone is missing; "นำทาง" link (F6); travel time with the formula; `online_fraud` time saved only when a location is set
+    - Real GPS from "ใช้ตำแหน่งปัจจุบัน" is the primary path; the Demo_Locations in `data/demo-locations.json` are only a fallback, always labelled "ตำแหน่งจำลอง"
     - Distances come only from reviewed geocoded coordinates or the Demo_Location file; "จำลองตำแหน่ง" must work with GPS off
     - _Requirements: 10.1 to 10.18, 11.1, 11.2, 16.2, 16.3, 16.4, 20.11, 22.5, 29.5, 26.5_
     - Skill: ui, inclusive-design
@@ -208,7 +209,7 @@ Rules that apply to every task:
     - _Requirements: 9.1, 9.2_
     - Skill: ui, inclusive-design
   - [ ] 6.4 Redeploy and run D1 on the production URL
-    - D1 sentence, answer "ถูกขโมย", Demo_Location Siam; confirm card order (block ATM card first), then check runtime logs; paste real output
+    - D1 sentence, answer "ถูกขโมย", Demo_Location BITEC; confirm card order (block ATM card first), then check runtime logs; paste real output
     - _Requirements: 24.1, 4.7_
     - Skill: backend, ui
 
