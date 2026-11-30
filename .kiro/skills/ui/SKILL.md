@@ -38,7 +38,7 @@ Most content is Thai. Latin-only fonts fall back badly.
 - Thai line-heights are set in `tokens.css` and depend on the `lang` attribute. Tight line-height clips tone marks and upper vowels.
 - No letter-spacing and no uppercase styling on Thai.
 - `overflow-wrap: anywhere` on user text. Thai has no spaces, so long strings overflow.
-- Body 16px minimum, 18px for the main result.
+- Body 18px (`--text-body`), 20px for the AI's reply and the plan, nothing the user must read below 16px.
 - Numbers use `font-variant-numeric: tabular-nums`.
 - `Intl.DateTimeFormat('th-TH')` prints Buddhist-era years. Choose that or `en-GB` on purpose and stay consistent.
 - Ask once which language the interface copy uses. Do not mix languages inside one label.
@@ -94,7 +94,7 @@ The full accessibility floor is in the `inclusive-design` skill. The short versi
 
 - Works at 375px and 1280px wide, and at 320px (400% zoom) in one column.
 - Visible keyboard focus on every control. Never remove the outline; delete box-shadow focus rings from library components.
-- Tap targets at least 44px, with space between.
+- Tap targets at least `--target-min` (48px), `--target-gap` (8px) apart.
 - Images have alt text. Inputs have visible labels.
 - `prefers-reduced-motion` and forced colours respected.
 - Buttons say what happens: "Check this report", not "Submit".

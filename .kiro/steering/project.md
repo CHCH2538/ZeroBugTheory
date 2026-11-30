@@ -23,6 +23,7 @@ Prototype for a live demo, built in under 3 hours. Write the minimum code that m
 ## Stack and scope
 
 - Single page.
+- Cut order when time runs out (agreed with the team, overrides the spec): F7 (calendar) is cut first, then F4, then A2, then D3. Keep F8 (LINE share): it is the caregiver route and the end of D4. Never cut F2, F3, F9, or the security and accessibility floors.
 - Hosting: Vercel. Data and vector search: Supabase (Postgres with `pgvector`).
 - Framework: Next.js 16 (App Router) with TypeScript, Tailwind CSS 4 and npm. The app is already scaffolded in `src/app/`. Do not run `create-next-app` again and do not switch package manager.
 - Read the relevant page in `node_modules/next/dist/docs/` before writing Next.js code (see `AGENTS.md`).

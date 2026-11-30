@@ -1,178 +1,283 @@
-# Patterns for this app
+# Patterns for Bangkok Flow
 
-Concrete markup and behaviour for each part of the one screen. React 19, Next.js 16, the tokens in `design/tokens.css`. Native HTML first: a native element beats ARIA, and no ARIA beats wrong ARIA.
+Concrete markup and behaviour for each part of the chat page. React 19, Next.js 16, the tokens in `design/tokens.css`. Native HTML first: a native element beats ARIA, and no ARIA beats wrong ARIA. Thai strings below are examples of tone and length; write the real copy with the `ui` skill.
 
 ## Page frame
 
 ```tsx
 // layout.tsx: <html lang="th"> is already set. Keep it.
 export const metadata: Metadata = {
-  title: "แจ้งปัญหาในเมือง: ตรวจรายงานด้วย AI", // unique, says what the page does (SC 2.4.2)
+  title: "Bangkok Flow: บอกเรื่องที่เกิดขึ้น แล้วรู้ว่าต้องไปที่ไหน เตรียมอะไร", // unique, says what it does (SC 2.4.2)
 };
 // Never export a viewport with maximumScale or userScalable: false. People zoom (SC 1.4.4).
 ```
 
 ```tsx
-// page.tsx: one h1, one h2 per zone, zones in reading order (SC 1.3.1, 1.3.2, 2.4.6)
 <main>
   <h1>…</h1>
-  <p>One sentence: what this does and what you get back.</p>       {/* HAX G1 */}
-  <section aria-labelledby="input-h"><h2 id="input-h">…</h2>…</section>
-  <section aria-labelledby="steps-h"><h2 id="steps-h">…</h2>…</section>
-  <section aria-labelledby="result-h"><h2 id="result-h" tabIndex={-1}>…</h2>…</section>
+  <p>One sentence: what to tell it and what you get back.</p>   {/* HAX G1 */}
+  <HomeButtons />            {/* until the first message, and again as the F10 fallback */}
+  <Conversation />           {/* h2 zone: the messages */}
+  <Plan />                   {/* h2 zone: "แผนของคุณ", the Result_Heading */}
+  <StepTrace />              {/* h2 zone: the five AI steps */}
+  <MessageBox />
+  <p role="status" className="sr-only">{status}</p>
+  <div role="alert">{emergency}</div>
 </main>
+<footer>เว็บนี้ไม่ใช่เว็บราชการ และไม่รับแจ้งความ … ข้อมูลตรวจล่าสุด 25 พ.ย. 2569</footer>
 ```
 
-- DOM order = visual order at every width. Never reorder with CSS `order` or `flex-direction: row-reverse` (SC 1.3.2, 2.4.3).
-- Latin-only text inside Thai gets `lang="en"` (ticket IDs, model names, "AI" alone is fine) so screen readers switch voice (SC 3.1.2).
-- A skip link is not needed: the input is the first thing in `<main>`.
+- DOM order = visual order at every width. Never reorder with CSS `order` or `row-reverse` (SC 1.3.2, 2.4.3).
+- Latin-only phrases inside Thai, such as a Latin abbreviation or an English sentence, get `lang="en"` so screen readers switch voice (SC 3.1.2). Brand names like LINE and Google Maps can stay as they are.
+- Use Tailwind's `sr-only` for text meant only for screen readers. Never `display: none` for that.
 
-## The input form
+## Home buttons (A3, and the F10 fallback)
 
 ```tsx
-<form onSubmit={onSubmit} noValidate aria-describedby={formError ? "form-error" : undefined}>
-  <label htmlFor="photo">รูปถ่ายปัญหา</label>
-  <p id="photo-hint" className="t-small">ถ่ายใหม่หรือเลือกจากเครื่องก็ได้ ไม่เกิน …</p>
-  <input id="photo" type="file" accept="image/*" aria-describedby="photo-hint" />
+<nav aria-labelledby="start-h">
+  <h2 id="start-h">เลือกเรื่องที่เกิดขึ้น</h2>
+  <ul>
+    <li><button type="button" className="…full width, t-body-lg, min-h-[var(--target-min)]"><WalletIcon aria-hidden /> ของหาย หรือถูกขโมย</button></li>
+    <li><button …><IdCardIcon aria-hidden /> บัตรประชาชนหาย</button></li>
+    <li><button …><BanknoteIcon aria-hidden /> ถูกหลอกโอนเงิน</button></li>
+    <li><button …><MicIcon aria-hidden /> พูดเล่าเรื่อง</button></li>
+  </ul>
+</nav>
+```
 
-  <label htmlFor="text">เล่าปัญหา</label>
-  <p id="text-hint" className="t-small">…</p>
-  <textarea id="text" aria-describedby={textError ? "text-hint text-error" : "text-hint"}
-            aria-invalid={textError ? true : undefined} maxLength={…} />
-  {textError && <p id="text-error" className="text-danger-ink"><AlertIcon aria-hidden /> {textError}</p>}
+- Real buttons, full width on a phone, icon + words, `--target-gap` apart.
+- When shown as the F10 fallback (AI timed out or failed), say why above them in one plain sentence: "ระบบตอบช้า เลือกเรื่องจากปุ่มด้านล่างได้เลย". Do not show them silently.
+- A service picked here shows the catalog checklist directly. The step panel marks the AI step as failed or skipped; nothing pretends to be AI output.
+
+## The conversation (A5)
+
+```tsx
+<section aria-labelledby="chat-h">
+  <h2 id="chat-h" className="sr-only">บทสนทนา</h2>
+  <ol>
+    <li><span className="sr-only">คุณ: </span>กระเป๋าตังค์หายแถวสยาม…</li>
+    <li><span className="sr-only">ผู้ช่วย: </span>หายเองหรือคิดว่าถูกขโมย?</li>
+  </ol>
+</section>
+```
+
+- A plain `<ol>`, not a live region. Announcements go through the one status region (SC 4.1.3), so nothing is read twice.
+- **Each AI reply sets one short line in the status region**: the question text, "ได้แผนแล้ว มี 2 ขั้น", or "ยังไม่รองรับเรื่องนี้ โทร 1111 ได้". Never the whole card. A checklist read aloud on arrival cannot be stopped and buries the next action.
+- Each turn names its speaker with visually hidden text ("คุณ:", "ผู้ช่วย:"). Visual bubbles alone do not say who spoke.
+- Never remove old messages while the user is in the conversation. It is their memory (COGA objective 6).
+- Do not auto-scroll if the user has scrolled up to read. Scroll to new content only when they were already at the bottom, and never scroll text they are reading.
+
+### Waiting, errors, emergencies
+
+| Event | Where | Message | Focus |
+|---|---|---|---|
+| Message sent, AI working | `role="status"` | "กำลังคิด…" | stays on the message box |
+| A step finishes | `role="status"` | nothing per step (the trace shows it); the reply line covers it | stays |
+| A step fails | `role="alert"` | "ขั้น … ไม่สำเร็จ" plus what happens next | stays |
+| AI asks a question | `role="status"` | the question | first answer option |
+| Plan ready | `role="status"` | "ได้แผนแล้ว มี N ขั้น" | the plan zone's `<h2>`, the Result_Heading (`tabIndex={-1}`) |
+| Unsupported | `role="status"` | "ยังไม่รองรับเรื่องนี้ …" plus hotline | stays |
+| AI failed or 15 s timeout | `role="status"` | "ระบบตอบช้า เลือกเรื่องจากปุ่มได้เลย" | first home button |
+| Send failed (network) | `role="status"` | "ส่งไม่สำเร็จ ข้อความยังอยู่ ลองส่งอีกครั้ง" | stays on the message box |
+| Emergency | `role="alert"` | "ถ้าอยู่ในอันตราย โทร 191 ตอนนี้" | the "โทร 191" link |
+| Listening (A1) | `role="status"` | "กำลังฟัง… กดอีกครั้งเพื่อหยุด" | stays on the mic button |
+
+- Focus moves once per AI reply, to the thing the user now needs. It does not move on status messages.
+- The status and alert regions exist and are empty from first render; text appearing inside an existing region is announced reliably, a new element that appears already filled often is not.
+- The emergency card renders first in the conversation and stops the flow (F9). Its call links are big, visible, and the first thing in tab order inside it.
+
+## The message box
+
+```tsx
+<form onSubmit={send}>
+  <label htmlFor="msg">เล่าเรื่องที่เกิดขึ้น</label>
+  <p id="msg-hint" className="t-small">พิมพ์หรือกดพูด ไม่เกิน 500 ตัวอักษร</p>
+  <textarea id="msg" aria-describedby="msg-hint" maxLength={500} rows={2} />
+  <MicButton />
+  <button type="submit" aria-disabled={waiting} onClick={(e) => { if (waiting) e.preventDefault(); }}>
+    <SendIcon aria-hidden /> ส่ง
+  </button>
 </form>
 ```
 
-- Every field: a visible `<label>` above it, a hint that stays visible. Placeholder is never the label or the only hint (SC 1.3.1, 3.3.2; COGA 4.5.6).
-- **File input:** native `<input type="file">`. Do not set `capture`: it forces the camera and removes the choice of an existing photo (universal design 2). Phones already offer camera or gallery.
-- A styled "choose photo" button must stay a real `<label htmlFor>` or `<button>` that opens the native input. Do not hide the input with `display: none` if it is the only control; use a visually hidden class so it keeps focus.
-- **Drag and drop** may be added, never as the only way (SC 2.5.7).
-- **Preview:** `<img alt="รูปที่คุณเลือก">` plus the file name as text, and a "remove photo" button with a visible word. The alt describes its role; the AI's own description of the photo appears in the step trace, which lets a blind user check what was understood.
-- **Character hint:** "เหลือ 120 ตัวอักษร". Update the visible text only; do not make it a live region (it would speak on every keystroke).
-- **Location:** a native `<select>` of districts, or a text field, is the primary control. A map may be added as an extra, never the only way; map pins that need dragging fail SC 2.5.7. If the location was read from the photo, say so and keep it editable (universal design 1c, privacy).
-- **Example inputs:** real `<button type="button">` elements that fill the fields. Say what was filled ("ใส่ตัวอย่างแล้ว") through the status region.
-- Mark required fields with the word, not only an asterisk. Use `required` only if the browser's own message is acceptable; otherwise `aria-required="true"` plus your own message.
+- A visible label and a hint that stays. Placeholder is never the label (SC 3.3.2).
+- **Enter sends, Shift+Enter makes a new line** on keyboards; on touch keyboards the Enter key inserts a line and the visible send button sends. Say so in the hint only if it causes confusion in testing.
+- Send uses `aria-disabled` while waiting, not `disabled`: `disabled` drops keyboard focus to `<body>`.
+- **Clear the box only after the server accepted the message.** On any failure the text stays (SC 3.3.7, universal design 5).
+- An empty send shows an inline message under the box, not an alert.
+- **Sticky only when there is room.** Fix the box to the bottom only on tall viewports (`@media (min-height: 500px)`); at 200% zoom and in landscape it scrolls with the page. Add `scroll-padding-bottom` equal to its height so focused controls are never hidden behind it (SC 2.4.11).
 
-### Validation and errors
-
-- Validate on submit, not on every keystroke. Do not show an error before the user has finished (COGA 4.5.4).
-- On a failed submit: show each error under its field, set `aria-invalid`, link it with `aria-describedby`, and move focus to the first invalid field (SC 3.3.1, 3.3.3).
-- The message says what is wrong and what to do: "ใส่รูปหรือข้อความอย่างน้อยหนึ่งอย่าง", not "ข้อมูลไม่ถูกต้อง".
-- **Never clear the user's input** on an error, a failed step or a retry (SC 3.3.7, universal design 5).
-- No `alert()`, no toast for errors. Errors stay on the page until fixed.
-
-## Submit button while running
+## Speech input (A1)
 
 ```tsx
-<button type="submit" aria-disabled={running} onClick={(e) => { if (running) e.preventDefault(); }}
-        className="m-press …">
-  {running ? "กำลังตรวจ…" : "ตรวจรายงานนี้"}
+// SpeechRecognition is not in TypeScript's DOM types. Declare the few members used, in this component file.
+const Recognition = typeof window !== "undefined" && (window.SpeechRecognition ?? window.webkitSpeechRecognition);
+if (!Recognition) return null;   // hide only when the browser has no API at all
+```
+
+```tsx
+<button type="button" aria-pressed={listening} onClick={toggle}>
+  <MicIcon aria-hidden /> {listening ? "หยุดฟัง" : "พูดแทนพิมพ์"}
 </button>
 ```
 
-- Use `aria-disabled`, not `disabled`, while the run is in progress. A `disabled` button drops keyboard focus to `<body>` and screen reader users lose their place.
-- The label changes with the state and keeps the same verb ("ตรวจ…"). That change is visible; the status region announces it too.
+- `lang = "th-TH"`. Show interim text in the message box as it arrives; the user edits and presses send. **Never send automatically.**
+- **Privacy before first use:** one visible line next to the button, shown before the first press: "เสียงจะถูกส่งไปแปลงเป็นข้อความที่บริการของเบราว์เซอร์" (on Chrome, recognition runs on a server). Do not hide this in a tooltip.
+- Handle `onerror` in words, through the status region:
+  - `not-allowed` or `service-not-allowed`: "ยังไม่ได้อนุญาตไมโครโฟน พิมพ์แทนได้"
+  - `no-speech`: "ไม่ได้ยินเสียง ลองกดแล้วพูดอีกครั้ง"
+  - `audio-capture`: "ไม่พบไมโครโฟน"
+  - `network`: "แปลงเสียงไม่ได้ตอนนี้ พิมพ์แทนได้"
+- Stop listening when the user presses again, sends, or leaves the page. No auto-restart loop.
+- The big "พูดเล่าเรื่อง" home button focuses the message box and starts listening, the same code path.
 
-## The step trace
-
-```tsx
-<ol aria-labelledby="steps-h">
-  <li>
-    <span className="t-label" lang="en">01</span>
-    <h3>อ่านรูปถ่าย</h3>
-    <span className="m-status …"><CheckIcon aria-hidden /> เสร็จแล้ว</span>
-    <span className="t-label" lang="en">1.2 s</span>
-    <button type="button" aria-expanded={open} aria-controls="step-1-out">ดูผลของขั้นนี้</button>
-    <div className="m-expand" data-open={open}>
-      <div id="step-1-out" inert={!open}>…real output as plain text…</div>
-    </div>
-  </li>
-</ol>
-```
-
-- An ordered list: the steps are a real sequence. Each step name is a heading so screen reader users can jump between steps.
-- Status is an icon + a word + colour, never colour alone (SC 1.4.1). Icons are `aria-hidden`; the word carries the meaning.
-- **Collapsed output must be `inert`.** `m-expand` hides content by squashing it to zero height, but without `inert` it is still read aloud and still in the tab order. `inert={!open}` fixes both and keeps the animation.
-- Give the expanded content a few px of padding: `m-expand` clips overflow, which also clips focus rings at the edge.
-- The disclosure button's name says what it does ("ดูผลของขั้นนี้" / "ซ่อนผล"), with `aria-expanded` for the state.
-- Long output (JSON-like data) is shown as labelled pairs ("ประเภท: ถนนชำรุด"), not raw JSON. Raw JSON is unreadable aloud.
-
-## Announcing what happens (SC 4.1.3)
-
-One polite status region, rendered empty on first load and always present. Content changes inside it are announced; an element that appears already filled often is not.
+## Answer options (F1)
 
 ```tsx
-<p role="status" className="sr-only">{announcement}</p>
+<fieldset>
+  <legend>หายเองหรือคิดว่าถูกขโมย?</legend>
+  <ul><li><button type="button">หายเอง</button></li><li><button type="button">ถูกขโมย</button></li></ul>
+</fieldset>
+<p className="t-small">หรือพิมพ์ตอบในช่องด้านล่างก็ได้</p>
 ```
 
-Set `announcement` to a short sentence at these moments only:
+- Real buttons, full width on a phone, 48px, gaps between. Focus goes to the first one when the question arrives.
+- After an answer, the chosen option stays visible as the user's message in the log; the buttons of an old question are removed or made inert so they cannot be pressed twice by mistake.
+- Typing an answer instead always works (universal design 2).
 
-| Event | Announce |
-|---|---|
-| Run starts | "เริ่มตรวจแล้ว มี 3 ขั้น" |
-| A step finishes | "ขั้นที่ 1 จาก 3 อ่านรูปถ่าย เสร็จแล้ว" |
-| A step fails | Use the alert region below instead |
-| Result ready | "ผลพร้อมแล้ว" then move focus to the result heading |
-| Example loaded | "ใส่ตัวอย่างแล้ว" |
+## Plan card (F3, F4, A2)
 
-- Do not make the whole trace or the whole result `aria-live`: every change in it would be read and the user cannot stop it.
-- Failures go in a separate `<p role="alert">`, also present from the start. Use it only for a failed step or a failed run.
-- **Focus moves once**, when the result arrives, to the result heading (`tabIndex={-1}`, `ref.current?.focus()`). The user asked for it and was waiting. Do not move focus as each step finishes.
-- Use Tailwind's `sr-only` class for visually hidden text. Never `display: none` or `hidden` for text meant for screen readers.
-- Timings in the trace are real; never announce progress on a timer.
+```tsx
+<h2 id="plan-h" tabIndex={-1}>แผนของคุณ</h2>                 {/* Result_Heading: focus lands here once */}
+<article aria-labelledby="plan-1-h" className="surface">
+  <h3 id="plan-1-h">ขั้นที่ 1 จาก 2: แจ้งความที่สถานีตำรวจ</h3>
+  <p>…the AI's plain-language summary…</p>
+  <ReadAloudButton text={spokenText} />
+  <h4>เตรียมเอกสาร</h4>
+  <ul>
+    <li><label className="min-h-[var(--target-min)] flex gap-…"><input type="checkbox" /> บัตรประชาชน (ถ้ายังมี)</label></li>
+  </ul>
+  <p>ค่าธรรมเนียม 100 บาท · ทำภายใน 60 วัน</p>
+  <p><a href="…">ที่มา: กรมการปกครอง</a> (ตรวจ 25 พ.ย. 2569)</p>
+</article>
+```
 
-## The result
+- One `<article>` per service, heading "ขั้นที่ N จาก M: …" so the sequence is clear without seeing the layout.
+- Checklist items are native checkboxes wrapped in their `<label>`, so the whole 48px row toggles. No custom tick icons without a real input.
+- Fees, deadlines and documents come straight from the catalog (F3). Units in words.
+- Source links name the source; "ที่มา" plus agency name and check date. Never "คลิกที่นี่" (SC 2.4.4).
+- **Urgent card (D2):** a dark panel with a 4px `--accent` border, a warning icon and the word "ด่วน" in the heading: `<h3>ด่วน: ทำ 3 อย่างนี้ตอนนี้</h3>`. Steps in an `<ol>`, each with its call or link.
+- "ไม่ต้องเดินทาง ประหยัด 1 เที่ยว": show the formula next to the saving (distance ÷ 19.1 กม./ชม.), as text.
 
-- Plain text, never `dangerouslySetInnerHTML` (security floor, and markup from a model breaks reading order).
-- The key number is text, not only a chart or a coloured bar. If a visual is added, the same fact is in text next to it (SC 1.1.1).
-- Say the basis: "จากเรื่องที่คล้ายกัน 14 เรื่อง" (HAX G2). The number comes from code.
-- "Unknown" is shown as words that say what the user can do, not a blank or a dash (HAX G10).
-- Ranges as words: "3 ถึง 5 วัน". Screen readers read a dash or tilde differently from one another, and symbols slow down readers with dyslexia (COGA 4.4.6).
+## Read aloud (A2)
+
+```tsx
+const [thai, setThai] = useState<SpeechSynthesisVoice | null>(null);
+useEffect(() => {
+  const pick = () => setThai(speechSynthesis.getVoices().find((v) => v.lang.startsWith("th")) ?? null);
+  pick();
+  speechSynthesis.addEventListener("voiceschanged", pick);   // Chrome loads voices late
+  return () => speechSynthesis.removeEventListener("voiceschanged", pick);
+}, []);
+if (!thai) return null;
+```
+
+- A button with a visible word: "อ่านออกเสียง", then "หยุดอ่าน" while speaking (`aria-pressed`). It never starts on its own.
+- Cancel any speech when a new reply arrives, when another card's button is pressed, and on unmount.
+- **The spoken text is built in post-process on the server**, not by reading the DOM:
+  - Hotlines digit by digit with spaces: "1 4 4 1", "1 9 1". Otherwise the voice reads "หนึ่งพันสี่ร้อยสี่สิบเอ็ด".
+  - Units in words: "กิโลเมตร", "บาท", "นาที". No "กม." or "฿".
+  - The checklist as numbered sentences, in the same order as on screen.
+- Screen reader users have their own reader; this button is for people who can see some but read slowly. It does not replace correct markup.
+
+## Nearest office (F5) and location
+
+```tsx
+<button type="button"><LocateIcon aria-hidden /> ใช้ตำแหน่งปัจจุบัน</button>
+<label htmlFor="district">หรือเลือกเขต</label>
+<select id="district">…</select>
+```
+
+- Ask for GPS only after the user presses the button. If refused, unavailable or timed out, say so in words in the status region and move focus to the district select.
+- The district select is always on screen; GPS is a shortcut, not a gate.
+- The demo-location button is a real button labelled "ตำแหน่งจำลอง (สำหรับสาธิต)", and any office list produced from it shows the same words.
+- Each office: name as a heading or strong text, distance in words ("1.2 กิโลเมตร"), opening hours as text, phone as a call link, a navigate link.
+- Police stations carry the badge "โทรยืนยันว่ารับผิดชอบพื้นที่นี้" with an info icon and the word, not a coloured dot.
+
+## Call, navigate, share (F6, F8, deaf users)
+
+```tsx
+<a href="tel:1441"><PhoneIcon aria-hidden /> โทร 1441</a>
+<a href="…online report URL from catalog…">แจ้งความออนไลน์ (ไม่ต้องโทร)</a>
+<a href={mapsUrl}><NavigationIcon aria-hidden /> นำทางด้วย Google Maps</a>
+<a href={lineShareUrl}><ShareIcon aria-hidden /> ส่งให้ลูกหลานทาง LINE</a>
+```
+
+- Every number is visible text inside a `tel:` link, so it can be read, copied, or dialled from another phone.
+- **Every voice-only route gets a non-voice route next to it** when the catalog has one: the online police report, the bank's app, TTRS. Only channels in the Catalog with a source and `last_verified`. TTRS has been suspended before for lack of funds; check it on the day and leave it out if unverified.
+- Links that leave the site or open another app say so in their words ("นำทางด้วย Google Maps", "ทาง LINE"). Do not use `target="_blank"` without saying "เปิดหน้าใหม่".
+- The LINE share text is plain Thai, readable without the app: the steps, the office name and phone, the navigate link. Built in post-process, cut to fit the URL.
+- These are links (`<a href>`), not buttons, because they go somewhere.
+
+## The AI step panel (scored)
+
+```tsx
+<section aria-labelledby="steps-h">
+  <h2 id="steps-h">ขั้นตอนของ AI</h2>
+  <ol>
+    <li>
+      <h3>เตรียมข้อความ</h3>
+      <span className="m-status"><CheckIcon aria-hidden /> เสร็จแล้ว</span> <span className="t-label" lang="en">0.1 s</span>
+      <button type="button" aria-expanded={open} aria-controls="step-1-out">ดูผลของขั้นนี้</button>
+      <div className="m-expand" data-open={open}><div id="step-1-out" inert={!open}>ปิดบังเลขบัญชี 1 รายการ</div></div>
+    </li>
+  </ol>
+</section>
+```
+
+- Five rows in an `<ol>`, each with an `<h3>`, a state as icon + word, real `ms`, and a disclosure button with `aria-expanded` (spec Requirement 17).
+- **Collapsed output is `inert`.** `m-expand` squashes it to zero height but it would still be read and focusable without `inert`.
+- Give the expanded content a few px of padding: `m-expand` clips overflow, and focus rings with it.
+- Real timings and real outputs only, as labelled text, not raw JSON. Progress never runs on a timer.
 
 ## Text, zoom and reflow
 
-- Type sizes are `rem` in `tokens.css`, so the user's browser text-size setting works. Do not write font sizes in `px` in components.
-- No fixed `height` on anything containing text; use `min-height`. Users may increase line height and letter spacing (SC 1.4.12).
-- Works at 320 CSS px wide with no horizontal scroll (equals 1280px at 400% zoom, SC 1.4.10). Long Thai strings use `overflow-wrap: anywhere`.
+- Body 18px, reply 20px, hints 16px, through the `t-*` classes (`rem`). No px font sizes in components.
+- No fixed `height` on anything with text; use `min-height` (SC 1.4.12).
+- One column at 320 CSS px with no horizontal scroll (SC 1.4.10). Long Thai strings use `overflow-wrap: anywhere`.
 - Do not lock orientation (SC 1.3.4).
-- No sticky header or footer that can cover a focused control (SC 2.4.11). If one is added, set `scroll-padding-top` and `scroll-padding-bottom` to its height.
 
 ## Focus
 
-- `tokens.css` gives every element a 2px `:focus-visible` outline (on the page: `--ink`; in panels: `--accent`). It meets SC 2.4.7 and the AAA SC 2.4.13.
-- **Never remove outlines.** No `outline-none`, `outline: none` or `outline: 0`. If a library component (shadcn) ships `outline-none` plus a `ring-*` focus style, delete both: box-shadow rings disappear in forced-colours mode. If a component must hide the native outline, use Tailwind's `outline-hidden`, which keeps an outline in forced-colours mode.
+- `tokens.css` gives every element a 2px `:focus-visible` outline. Never remove it. Delete `outline-none` and box-shadow `ring-*` focus styles from library components.
 - No positive `tabIndex`. `tabIndex={-1}` only on a heading you move focus to.
-- Every interactive element is a `<button>`, `<a href>`, `<input>`, `<select>` or `<textarea>`. No `onClick` on a `<div>` or `<span>`.
+- No `onClick` on a `<div>`, `<span>` or `<li>`.
 
 ## Pointer and touch
 
-- Targets at least 44 by 44 px, with at least 8px between neighbours (SC 2.5.8 needs 24px; 44px covers tremor and thumbs).
-- Actions fire on click/up, not on pointer down, so a slip can be cancelled by moving away (SC 2.5.2).
-- The accessible name contains the visible words, so voice control users can say what they see (SC 2.5.3). An `aria-label` on a button with visible text is usually wrong; delete it.
-- Icon-only buttons are avoided. If one is unavoidable, it gets an `aria-label` in Thai.
+- Every target at least `--target-min` (48px) in both directions, `--target-gap` (8px) apart (SC 2.5.8 needs 24px).
+- No swipe, drag or long-press. Actions fire on click (SC 2.5.2, 2.5.7).
+- The accessible name contains the visible words (SC 2.5.3). No icon-only buttons.
 
 ## Colour and forced colours
 
-- Contrast is checked by `scripts/contrast.mjs`. Add a row there for every new pairing.
-- Windows contrast themes (forced colours) replace author colours and remove box shadows and background images. `tokens.css` adds a border to `.surface` in that mode so dark panels keep their edge. Check new components in Chrome DevTools, Rendering, "Emulate CSS media feature forced-colors".
-- Do not use `forced-color-adjust: none` except on a logo.
+- Contrast is checked by `scripts/contrast.mjs`. Add a row for every new pairing.
+- Forced colours: `.surface` gets a system border (in `tokens.css`). The urgent card's orange border becomes the system colour, so its icon and "ด่วน" carry the meaning. Check in Chrome DevTools, "Emulate CSS forced-colors".
 
 ## Motion
 
-- Under `prefers-reduced-motion`, movement goes and fades stay. `tokens.css` and `motion.css` already do this, including stopping the spinner. Nothing may depend on an animation finishing.
-- Nothing flashes more than three times a second (SC 2.3.1). `m-pulse` is a slow opacity change and is fine.
-- No content moves on its own. The only motion follows an action the user took or a real server event.
+- Reduced motion: movement goes, fades stay; the spinner stops. Already in `tokens.css` and `motion.css`.
+- New messages may fade in (`m-enter`). Nothing moves on its own otherwise. No typing-dots animation that loops for more than the wait.
 
-## Copy, including the AI's words
+## Copy, including the AI's words (A6)
 
-The model's output is interface copy. The prompt for any text the user reads asks for:
+The model's text and the post-processed text are interface copy. The system prompt asks for:
 
-- Thai the resident would use, short sentences, one idea each, common words.
-- No jargon, no internal category codes; if a category name is technical, add a plain description.
-- Numbers with units, ranges as "X ถึง Y".
-- What happens next, or what the user can do.
-- Polite and neutral tone. No blame (HAX G5).
-- Nothing about the person: no guesses about age, gender, ethnicity, disability or income from the photo or the writing style (HAX G6). Describe the problem only.
-- Accept dialect, typos, Thai and English mixed, and non-Thai input. Never lower severity or priority because of how something is written.
-
-Interface copy rules (sentence case, verb-first buttons, errors that say what to do) are in the `ui` skill.
+- Short sentences, one idea each, common words. Official terms explained once in brackets: "แจ้งความ (ให้ตำรวจบันทึกเรื่องไว้เป็นหลักฐาน)".
+- Units in words, ranges as "X ถึง Y", money as "100 บาท".
+- What to do first, then next. The order comes from the plan step, the facts from the catalog.
+- Polite, calm and neutral. The user may have just been robbed or scammed: no blame ("ไม่น่าโอนเลย"), no jokes.
+- Requests made for someone else ("บัตรยายหาย") are understood as such. Whether a relative can do the task for the owner is said only if the catalog says it.
+- Nothing about the person: no guesses about age, gender, ethnicity, disability or income from the message or how it is written (HAX G6).
+- Dialect, typos, Thai and English mixed are normal and do not change the service picked.
+- When unsure, ask (at most 2 questions) or say it is not supported, with 1111 or 1555. Never a confident guess (HAX G10).

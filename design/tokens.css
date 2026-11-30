@@ -50,11 +50,12 @@
   --text-display: clamp(2.5rem, 1.75rem + 3vw, 4rem); /* [source] 64px, made fluid */
   --text-h1: 2.5rem;          /* [derived] 40px */
   --text-h2: 1.75rem;         /* [derived] 28px */
-  --text-h3: 1.25rem;         /* [derived] 20px */
-  --text-body-lg: 1.125rem;   /* [derived] 18px, main result text */
-  --text-body: 1rem;          /* [source] body-md, 16px */
-  --text-small: 0.875rem;     /* [derived] 14px */
-  --text-label: 0.75rem;      /* [source] label-md, 12px. Latin metadata only, never the only place a fact appears */
+  --text-h3: 1.375rem;        /* [derived] 22px */
+  /* Older residents are the main users: body 18px, nothing the user must read below 16px [derived, MVP1 spec A4]. */
+  --text-body-lg: 1.25rem;    /* [derived] 20px, the plan and the AI's reply */
+  --text-body: 1.125rem;      /* [derived] 18px. The source's 16px was raised for older readers */
+  --text-small: 1rem;         /* [derived] 16px, hints and secondary detail */
+  --text-label: 0.875rem;     /* [derived] 14px, from the source's 12px. Latin metadata only, never the only place a fact appears */
 
   --weight-regular: 400;      /* [source] body */
   --weight-medium: 500;       /* [source] display */
@@ -81,6 +82,10 @@
   --gap: var(--space-4);
   --card-padding: var(--space-6);
   --content-max: 1200px;      /* [derived] */
+  --chat-max: 720px;          /* [derived] the chat column. Keeps reading lines short */
+  /* Targets [derived, MVP1 spec A4]: every button, link row, checkbox row and option is at least this big. */
+  --target-min: 3rem;         /* 48px */
+  --target-gap: var(--space-2); /* 8px between neighbouring targets */
 
   /* ---- Radius ---- */
   --radius-card: 8px;         /* [source] */
@@ -113,9 +118,10 @@ html {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-sans);
-  font-size: var(--text-body);
   line-height: var(--lh-body);
 }
+/* On body, not html: a rem font size on the root would make every rem token 12.5% larger. */
+body { font-size: var(--text-body); }
 :lang(th) { line-height: var(--lh-body-th); letter-spacing: 0; }
 
 /* ---- Type roles ---- */

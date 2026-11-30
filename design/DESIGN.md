@@ -33,10 +33,10 @@ A light grey page carrying near-black panels, with one hot orange accent. Type i
 
 | Role | Class | Use |
 |---|---|---|
-| Display | `t-display` | The one headline result, such as a time range. At most once per screen. |
+| Display | `t-display` | The one headline fact of a plan, such as "ไม่ต้องเดินทาง". At most once per screen. |
 | Headings | `t-h1`, `t-h2`, `t-h3` | Screen title, zone titles, card titles. |
-| Body | default, `t-body-lg` | Reading text. `t-body-lg` for the main answer. |
-| Small | `t-small` | Hints and secondary detail. |
+| Body | default (18px), `t-body-lg` (20px) | Reading text. `t-body-lg` for the AI's reply and the plan. |
+| Small | `t-small` (16px) | Hints and secondary detail. Nothing the user must read is smaller. |
 | Label | `t-label` | Monospace. Latin and numeric metadata only: ticket IDs, step timings, coordinates, model names. |
 
 - Set `<html lang="th">`. The Thai line-heights in `tokens.css` depend on it.
@@ -49,15 +49,20 @@ The three families are loaded with `next/font/google` in `src/app/layout.tsx`: I
 
 ## Layout rules
 
-- One page, max width `--content-max`. Zones in reading order: input, AI steps, result.
-- The input zone sits directly on the light page. The AI steps and the result sit in dark panels.
+- One page, a chat column of max width `--chat-max`, mobile first. Reading order: footer notice last, otherwise top to bottom: home buttons (before the first message), the conversation, the message box.
+- The user's own messages sit on the light page. Each AI reply (question, plan card, step panel) is a dark panel.
+- The message box sits at the bottom. It is sticky only when the viewport is taller than about 500px; when zoomed or in landscape it scrolls with the page, so it never covers the focused control.
 - Gap between panels `--gap`. Panel padding `--card-padding`.
 - `--space-20` is for page-level bands only. Inside the tool use `--space-6` to `--space-12`.
 - All corners use `--radius-card` or `--radius-control`. Pills (`--radius-pill`) are for status badges only.
 
 ## Components
 
-- **Primary button:** `--accent` fill, `--on-accent` text, `--radius-control`, weight 600. One per screen.
+- **Every target:** at least `--target-min` (48px) tall and wide, `--target-gap` apart.
+- **Primary button:** `--accent` fill, `--on-accent` text, `--radius-control`, weight 600. One per screen: the send button.
+- **Big home buttons:** secondary style, full width, `t-body-lg`, an icon and a word each.
+- **Answer options:** secondary style, full width on a phone.
+- **Urgent card:** a dark panel (`surface`) with a 4px `--accent` border, a warning icon and the word "ด่วน" in its heading. Not an orange fill: the fill belongs to the send button, and orange is close to `--danger`.
 - **Secondary button:** transparent, 1px `--line-strong` border (or `--line-on-surface-strong` in a panel).
 - **Step row (in a panel):** mono `t-label` for timing and step number, sans for the step name, status badge as a pill, output below in `--on-surface-muted`.
 - **Status badge:** pill, icon plus word, coloured with the status tokens.

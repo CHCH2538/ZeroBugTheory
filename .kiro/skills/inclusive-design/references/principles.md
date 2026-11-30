@@ -2,7 +2,7 @@
 
 Five bodies of work, each paraphrased, each followed by what it changes in this app. Use this file to justify a design decision or to answer a judge's "who did you design for?".
 
-The app: a Thai resident reports a city problem with a photo, some text and a location. AI steps read it, classify it, find similar past tickets and estimate what happens next. Every step is shown on screen.
+The app, Bangkok Flow: a resident types or speaks a problem in everyday Thai (lost wallet, lost ID card, transfer scam). A five-step pipeline understands it, asks at most 2 questions, retrieves the catalog facts and plans the order. The result is checklist cards, the nearest office and links to navigate, call and share to LINE. Emergencies go straight to 191 and 1669.
 
 ## 1. Three terms, one job
 
@@ -20,13 +20,13 @@ Compiled in 1997 by Ron Mace and colleagues at NC State. Paraphrased, with the g
 
 | # | Principle | In short | In this app |
 |---|---|---|---|
-| 1 | Equitable use | Same means of use for everyone; no segregated "accessible version"; privacy and safety equal for all. | One page that works with a screen reader, a keyboard and a thumb. No separate "accessible mode". Reading location from the photo is shown and editable, so nobody's location is sent without them seeing it. |
-| 2 | Flexibility in use | Choice of method, left or right hand, the user's own pace. | Photo or text, either one enough when the pipeline allows. Location from the photo, a district picker, or typed. No time limits. Controls reachable by one thumb on either side. |
-| 3 | Simple and intuitive | Remove needless complexity; work for any literacy level and concentration level; give feedback during and after. | One primary button. Steps numbered "2 of 3". Plain Thai. Each step says what it found. |
-| 4 | Perceptible information | Redundant modes (text, icon, shape); contrast; legibility; works with assistive devices. | Status = icon + word + colour. Contrast checked by script. Every update announced to screen readers. |
-| 5 | Tolerance for error | Arrange to prevent errors; warn; fail safe. | Input is kept after any failure. A failed step keeps the earlier results and offers a retry. Destructive actions ("start over") are separated from the primary button. |
-| 6 | Low physical effort | Little repetition, little sustained effort. | Example inputs to load with one tap. Never ask for the same thing twice. No dragging required. |
-| 7 | Size and space for approach and use | Reach and hand size do not matter. | Targets at least 44px with space between them. Primary action within thumb reach on a phone. Works at 320px wide and at 400% zoom. |
+| 1 | Equitable use | Same means of use for everyone; no segregated "accessible version"; privacy and safety equal for all. | One chat page for screen reader, keyboard, voice and thumb users. No "accessible mode". GPS stays in the browser; the user is told before speech is sent away to be transcribed. |
+| 2 | Flexibility in use | Choice of method, left or right hand, the user's own pace. | Type or speak; read or listen; tap an option or type an answer; GPS, district list or demo location; do it yourself or send it to family on LINE; call or a non-voice channel. No time limits on the user. |
+| 3 | Simple and intuitive | Remove needless complexity; work for any literacy level and concentration level; give feedback during and after. | Three big service buttons. At most 2 questions. Plain Thai, official terms explained. Cards numbered "ขั้นที่ 1 จาก 2". |
+| 4 | Perceptible information | Redundant modes (text, icon, shape); contrast; legibility; works with assistive devices. | Urgent = icon + "ด่วน" + border. Contrast checked by script. Replies announced. Read-aloud on each plan. |
+| 5 | Tolerance for error | Arrange to prevent errors; warn; fail safe. | Typed text kept after any failure. Speech is never auto-sent. AI failure falls back to the big-button menu. Emergencies stop the flow and show 191 first. |
+| 6 | Low physical effort | Little repetition, little sustained effort. | One sentence or one button starts it. Never ask twice. No swipe or drag. Share the plan instead of copying it out. |
+| 7 | Size and space for approach and use | Reach and hand size do not matter. | Targets at least 48px with 8px gaps. Send button within thumb reach. Works at 320px wide and at 400% zoom. |
 
 ## 3. Inclusive design
 
@@ -55,18 +55,21 @@ The persona spectrum applies one need across three durations. For this app:
 | See the screen | Blind, low vision, colour-blind | Eye infection, lost glasses | Bright sun on a phone outdoors at the problem site |
 | Use hands | Tremor, one arm, limited grip | Broken wrist | Holding an umbrella or a child; on a moving bus |
 | Read and understand | Dyslexia, intellectual disability, dementia | Concussion, medication | Stressed about a flood, Thai as a second language, distracted |
-| Hear | Deaf | Ear infection | Noisy street |
-| Attention and memory | ADHD, memory loss | Grief, lack of sleep | Interrupted mid-report |
+| Hear and speak | Deaf, speech-impaired | Ear infection, lost voice | Noisy street, a quiet room where you can't speak aloud |
+| Attention and memory | ADHD, memory loss, dementia | Shock after a theft or a scam | Interrupted mid-conversation |
+| Do it at all | Can't use a phone alone | In hospital | No phone with them (it was stolen) |
 | Connection and device | (n/a) | Data plan used up | Slow mobile signal, old Android phone |
 
-The app has no audio, so hearing needs are met by default. Do not add sound-only feedback.
+Hearing matters here: hotlines are the main route in D2 and D3. Every number needs a non-voice route beside it where one exists and is verified. Speech input and read-aloud are additions; nothing may depend on them. Do not add sound-only feedback.
 
 ### Who this app must not exclude (Thailand facts)
 
-- Over 20% of Thailand's population is aged 60 or over in 2025 ([UNFPA Thailand](https://thailand.unfpa.org/en/UNFPA-Thailand-Policy-Brief-English)). Older residents report street problems. Design for low vision, tremor and unfamiliarity with apps.
+- Over 20% of Thailand's population is aged 60 or over in 2025 ([UNFPA Thailand](https://thailand.unfpa.org/en/UNFPA-Thailand-Policy-Brief-English)); the MVP1 spec cites the same for Bangkok ([Krungthep Turakij](https://www.bangkokbiznews.com/social/1022359)). Older residents are the main users of this app. Design for low vision, tremor, slow typing and unfamiliar official terms.
+- Thailand's relay service for Deaf people (TTRS) has been suspended before for lack of funding ([Amarin TV](https://www.amarintv.com/spotlight/sustainability/517820)). Show it only after checking it on the day.
+- Browser speech recognition is not supported everywhere, and on Chrome the audio is processed on a server ([caniuse](https://caniuse.com/speech-recognition), [MDN](https://developer.mozilla.org/en-US/docs/Web/API/Web_Speech_API/Using_the_Web_Speech_API)). It is an extra way in, never the only one, and the user is told before using it.
 - About 4.2 million people in Thailand have a disability, roughly half of them registered ([ILO, via UNESCAP](https://www.unescap.org/sites/default/d8files/event-documents/Session%202_Kenichi%20Hirose,%20ILO.pdf)).
 - Thailand's own guideline is the Thai Web Content Accessibility Guidelines 2022 (TWCAG 2022), published by the Department of Empowerment of Persons with Disabilities ([PDF](https://www.onde.go.th/assets/portals/1/files/AccessibilityGuideline.pdf)). It follows WCAG 2.x. Meeting WCAG 2.2 AA covers it.
-- Many residents write Thai with typos, regional dialect, Thai and English mixed, or are migrant workers for whom Thai is a second language. The AI steps must accept that input without penalty.
+- Many residents write Thai with typos, regional dialect, Thai and English mixed, or are migrant workers for whom Thai is a second language. Speech recognition adds its own errors. The AI step must accept all of it without penalty.
 
 ## 4. Cognitive accessibility (W3C COGA)
 
@@ -74,12 +77,12 @@ The app has no audio, so hearing needs are met by default. Do not add sound-only
 
 | Objective | In this app |
 |---|---|
-| 1. Help users understand what things are and how to use them | Familiar controls: a real button, a real file picker. Icons always have a word next to them. The page says what it does in one sentence. |
-| 2. Help users find what they need | Three zones in a fixed order: input, steps, result. Clear headings. |
-| 3. Use clear and understandable content | Short sentences, common words, literal language, no double negatives. Numbers with units, written as words where symbols confuse ("3 ถึง 5 วัน", not "3–5d"). |
-| 4. Help users avoid mistakes and correct them | Say what a valid input looks like before they type. Keep their input on error. Accept different formats (any photo, any length of text up to the cap). |
-| 5. Help users focus | Nothing moves or appears unless the user caused it. No carousels, no auto-playing anything, no pop-ups. |
-| 6. Do not rely on memory | Never ask for something twice. The step trace shows what was entered and found, so nothing must be remembered. |
+| 1. Help users understand what things are and how to use them | Familiar controls: real buttons, real checkboxes. Icons always have a word. The page says what it does in one sentence. |
+| 2. Help users find what they need | Home buttons, then the conversation, then the message box. Plan cards numbered with headings. |
+| 3. Use clear and understandable content | Short sentences, common words, literal language, official terms explained. Units in words ("1.2 กิโลเมตร", "100 บาท"). |
+| 4. Help users avoid mistakes and correct them | Hint before typing. Typed text kept on error. Recognised speech editable before sending. Options plus free typing. |
+| 5. Help users focus | Nothing moves or appears unless the user or a real reply caused it. No pop-ups. The step panel is closed by default. |
+| 6. Do not rely on memory | Never ask twice. The conversation stays on screen. The plan can be ticked, read aloud, shared and kept in LINE. |
 | 7. Provide help and support | Hints sit next to the field and stay visible (no placeholder-only hints). Errors say what to do next. |
 | 8. Support adaptation and personalisation | Respect OS settings: text size, zoom, reduced motion, high-contrast colours, dark-panel content stays readable when colours are forced. |
 
@@ -89,14 +92,14 @@ The app has no audio, so hearing needs are met by default. Do not add sound-only
 
 | Guideline | In this app |
 |---|---|
-| G1 Make clear what the system can do | One sentence above the input: what it reads and what it returns. |
-| G2 Make clear how well it can do it | Estimates name their basis, computed in code: "from 14 similar reports". |
-| G4 Show contextually relevant information | Each step's real output in the trace. |
-| G5 Match relevant social norms | Polite, neutral Thai. No blame, no jokes about the problem. |
-| G6 Mitigate social biases | Prompts describe the problem only. Never infer age, gender, ethnicity, disability or income from a photo or from how someone writes. Dialect and typos do not lower severity or priority. |
-| G9 Support efficient correction | The input stays editable; the user can fix it and run again. |
-| G10 Scope services when in doubt | When the model is unsure it says "unknown", and the screen says so in plain words with what the user can do. Never a confident guess. |
-| G11 Make clear why the system did what it did | The step trace is the explanation: what each step saw and decided. |
+| G1 Make clear what the system can do | One sentence at the top and the three service buttons show exactly what it covers. The footer says it is not a government site. |
+| G2 Make clear how well it can do it | Sources and check dates on every checklist; the travel-time formula shown; "โทรยืนยัน" on police stations. |
+| G4 Show contextually relevant information | The plan is for this situation: only the services and conditions confirmed. |
+| G5 Match relevant social norms | Calm, polite Thai to someone who may have just been robbed or scammed. No blame. |
+| G6 Mitigate social biases | Describe the situation, never the person. Dialect, typos and second-language Thai get the same service. |
+| G9 Support efficient correction | Type a correction at any time; options plus free text. |
+| G10 Scope services when in doubt | Ask (at most 2 questions) or say "not supported" with 1111 or 1555. Never a confident guess. |
+| G11 Make clear why the system did what it did | The step panel on each reply shows the five steps and what each found. |
 
 The rest (memory, learning over time, global settings, change notices) do not apply to a single-session demo. Skip them.
 
@@ -106,11 +109,11 @@ Published 5 October 2023 ([What's new in WCAG 2.2](https://www.w3.org/WAI/standa
 
 | SC | Level | Rule | In this app |
 |---|---|---|---|
-| 2.4.11 Focus Not Obscured (Minimum) | AA | A focused control is never fully hidden by sticky content. | No sticky header or footer over the form. If one is added, use `scroll-padding`. |
-| 2.5.7 Dragging Movements | AA | Anything done by dragging also works with single clicks. | Map pin or drag-to-upload always has a picker or a button alternative. |
-| 2.5.8 Target Size (Minimum) | AA | Targets at least 24 by 24 CSS px, or spaced so a 24px circle fits. | This app uses 44px, which also meets the AAA 2.5.5. |
+| 2.4.11 Focus Not Obscured (Minimum) | AA | A focused control is never fully hidden by sticky content. | The sticky message box: sticky only on tall viewports, plus `scroll-padding-bottom`. |
+| 2.5.7 Dragging Movements | AA | Anything done by dragging also works with single clicks. | No swipe, drag or long-press anywhere. |
+| 2.5.8 Target Size (Minimum) | AA | Targets at least 24 by 24 CSS px, or spaced so a 24px circle fits. | This app uses 48px, which also meets the AAA 2.5.5 (44px). |
 | 3.2.6 Consistent Help | A | Help in the same place across pages. | One page. Keep any help text in one fixed place. |
-| 3.3.7 Redundant Entry | A | Do not make users re-enter what they gave in the same process. | Retry and "run again" keep photo, text and location. |
+| 3.3.7 Redundant Entry | A | Do not make users re-enter what they gave in the same process. | The browser holds the conversation; a failed send keeps the text; questions already answered are not asked again. |
 | 3.3.8 Accessible Authentication (Minimum) | AA | No memory or puzzle test to log in. | No login in this app. If one is ever added, no CAPTCHA puzzle, allow paste and password managers. |
 
 WCAG 3.0 is still a Working Draft (latest 10 September 2026, [publication history](https://www.w3.org/standards/history/wcag-3.0/)). Do not claim conformance to it.
@@ -121,7 +124,7 @@ These are the decisions the skill turns into a checklist:
 
 1. **Floor:** WCAG 2.2 AA, checked, every time.
 2. **One design for everyone** (universal design 1): no separate accessible version, no overlay widget.
-3. **More than one way in** (universal design 2, IDRC 1): photo or text; picker or photo location; mouse, touch, keyboard, voice, screen reader.
+3. **At least two ways to do each task** (universal design 2, IDRC 1, MVP1 spec): type or speak, read or listen, call or write, do it or send it to family.
 4. **Say it in more than one way** (universal design 4): icon + word + colour; visual change + announcement.
 5. **Forgive** (universal design 5, COGA 4, WCAG 3.3.7): never lose input, never punish a retry.
 6. **Plain language, including the AI's** (COGA 3, HAX G5): the model's text is interface copy and follows the same rules.

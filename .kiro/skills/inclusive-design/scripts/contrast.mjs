@@ -32,6 +32,8 @@ const PAIRS = [
   ["line-on-surface-strong", "surface", 3, "control border in a dark panel"],
   ["ink", "bg", 3, "focus ring on the page"],
   ["accent", "surface", 3, "focus ring in a dark panel"],
+  ["accent", "surface", 3, "urgent card border (the card is a dark panel)"],
+  ["ink", "bg", 4.5, "user's own chat bubble text on the page"],
 ];
 
 const luminance = (h) => {
