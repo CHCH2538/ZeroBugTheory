@@ -1,0 +1,86 @@
+/*
+ * Motion utilities for ZeroBugTheory. Import after tokens.css.
+ * Everything here animates only opacity and transform (plus one grid-row trick for expanding),
+ * so it stays smooth while model calls are running.
+ * Rules for when to use each class are in .kiro/skills/ui/SKILL.md.
+ */
+
+/* ---- Enter: a new element appears (step row, result, message) ---- */
+@keyframes m-enter {
+  from { opacity: 0; transform: translateY(var(--enter-distance)); }
+  to   { opacity: 1; transform: none; }
+}
+.m-enter { animation: m-enter var(--dur-base) var(--ease-out) both; }
+
+/* The one big moment: the final result. Use once per screen. */
+.m-reveal { animation: m-enter var(--dur-slow) var(--ease-out) both; }
+
+/* ---- Stagger: siblings that arrive together. Set style="--i: 0", "--i: 1", ... on each child. ---- */
+.m-stagger > * {
+  animation: m-enter var(--dur-base) var(--ease-out) both;
+  animation-delay: calc(min(var(--i, 0), 5) * var(--stagger));
+}
+
+/* ---- Exit: leaving is faster than arriving ---- */
+@keyframes m-exit {
+  to { opacity: 0; transform: translateY(calc(var(--enter-distance) * -0.5)); }
+}
+.m-exit { animation: m-exit var(--dur-fast) var(--ease-out) both; }
+
+/* ---- Press: every clickable control gives way slightly ---- */
+.m-press { transition: transform var(--dur-instant) var(--ease-out), background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out); }
+.m-press:active { transform: scale(0.97); }
+
+/* ---- Hover: pointer devices only, colour not movement ---- */
+@media (hover: hover) and (pointer: fine) {
+  .m-hover { transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out); }
+}
+
+/* ---- Expand: open and close a region without animating height.
+   <div class="m-expand" data-open="true"><div> ...content... </div></div> ---- */
+.m-expand { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--dur-base) var(--ease-out); }
+.m-expand[data-open="true"] { grid-template-rows: 1fr; }
+.m-expand > * { overflow: hidden; min-height: 0; }
+
+/* ---- Running: the step that is working right now ---- */
+@keyframes m-pulse { 50% { opacity: 0.45; } }
+.m-pulse { animation: m-pulse 1.4s var(--ease-in-out) infinite; }
+
+@keyframes m-spin { to { transform: rotate(1turn); } }
+.m-spin { animation: m-spin 0.8s linear infinite; }
+
+/* ---- Done: a check mark that draws itself.
+   <svg class="m-check" viewBox="0 0 24 24"><path pathLength="1" d="M5 13l4 4L19 7"/></svg> ---- */
+@keyframes m-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.m-check path {
+  fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 1; animation: m-draw var(--dur-base) var(--ease-out) both;
+}
+
+/* ---- Failed: one short shake so the eye lands on it. Use on the row, once. ---- */
+@keyframes m-shake {
+  20% { transform: translateX(-3px); } 40% { transform: translateX(3px); }
+  60% { transform: translateX(-2px); } 80% { transform: translateX(2px); }
+}
+.m-shake { animation: m-shake var(--dur-base) var(--ease-in-out) both; }
+
+/* ---- Skeleton: placeholder while waiting. Delayed so fast responses never flash it. ---- */
+@keyframes m-shimmer { to { background-position: -200% 0; } }
+.m-skeleton {
+  border-radius: var(--radius-control);
+  background: linear-gradient(90deg, transparent 0%, rgb(255 255 255 / 0.08) 50%, transparent 100%) 0 0 / 200% 100% var(--line-on-surface);
+  animation: m-shimmer 1.6s linear infinite, m-enter var(--dur-fast) var(--ease-out) 150ms both;
+}
+
+/* ---- Status colour changes cross-fade instead of snapping ---- */
+.m-status { transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out); }
+
+/* ---- Reduced motion: opacity fades stay, movement goes.
+   tokens.css sets --enter-distance to 0, so enter, reveal, stagger and exit become plain fades. ---- */
+@media (prefers-reduced-motion: reduce) {
+  .m-shake { animation: none; }
+  .m-skeleton { animation: m-enter var(--dur-fast) var(--ease-out) 150ms both; }
+  .m-press:active { transform: none; }
+  .m-expand { transition: none; }
+  .m-stagger > * { animation-delay: 0ms; }
+}

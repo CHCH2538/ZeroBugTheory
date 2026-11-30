@@ -1,0 +1,8 @@
+{
+  "editor.formatOnSave": false,
+  "editor.formatOnPaste": false,
+  "kiroAgent.agentAutonomy": "Autopilot",
+  "kiroAgent.trust.defaultScope": "workspace",
+  "kiroAgent.trust.defaultPattern": "base",
+  "kiroAgent.feedback.inlineSurvey": false
+}

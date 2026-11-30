@@ -1,0 +1,32 @@
+@import "tailwindcss";
+@import "../../design/tokens.css";
+@import "../../design/motion.css";
+
+/* next/font exposes the loaded families as variables. Point the design tokens at them. */
+:root {
+  --font-sans: var(--font-inter), var(--font-plex-thai), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+/* Tailwind utilities for the token colours: bg-page, bg-surface, text-ink, text-on-surface, bg-accent, border-line-strong ... */
+@theme inline {
+  --color-page: var(--bg);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-field: var(--field);
+  --color-surface: var(--surface);
+  --color-on-surface: var(--on-surface);
+  --color-on-surface-muted: var(--on-surface-muted);
+  --color-line-on-surface: var(--line-on-surface);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-danger: var(--danger);
+  --color-ok-ink: var(--ok-ink);
+  --color-warn-ink: var(--warn-ink);
+  --color-danger-ink: var(--danger-ink);
+}
