@@ -2,7 +2,7 @@
 
 Five bodies of work, each paraphrased, each followed by what it changes in this app. Use this file to justify a design decision or to answer a judge's "who did you design for?".
 
-The app, Bangkok Flow: a resident types or speaks a problem in everyday Thai (lost wallet, lost ID card, transfer scam). A five-step pipeline understands it, asks at most 2 questions, retrieves the catalog facts and plans the order. The result is checklist cards, the nearest office and links to navigate, call and share to LINE. Emergencies go straight to 191 and 1669.
+The app, ที่เดียว: a resident types or speaks a problem in everyday Thai (lost wallet, lost ID card, transfer scam). A five-step pipeline understands it, asks at most 2 questions, retrieves the catalog facts and plans the order. The result is checklist cards, the nearest office and links to navigate, call and share to LINE. Emergencies go straight to 191 and 1669.
 
 ## 1. Three terms, one job
 

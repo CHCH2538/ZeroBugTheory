@@ -1,7 +1,9 @@
 # ZeroBugTheory
-Bangkok Flow (shown on the page as "ที่เดียว"): a single-page, mobile-first Thai chat app. A resident describes a government-service problem in one sentence (typed or spoken), or taps one of three suggestion cards. The app picks the service, asks at most two sorting questions, and returns a checklist with sources, the nearest offices, and link buttons for navigation, calendar and LINE sharing. It is built for older users, screen reader and keyboard users, and caregivers (WCAG 2.2 AA floor).
+ที่เดียว: a single-page, mobile-first Thai chat app. A resident describes a government-service problem in one sentence (typed or spoken), or taps one of three suggestion cards. The app picks the service, asks at most two sorting questions, and returns a checklist with sources, the nearest offices, and link buttons for navigation, calendar and LINE sharing. It is built for older users, screen reader and keyboard users, and caregivers (WCAG 2.2 AA floor).
 
 Production URL: https://zerobugtheory.vercel.app
+
+The project was first called Bangkok Flow. Folder, file and table names that contain `bangkok-flow` or `bangkok_flow` (the catalog folder, the MVP spec, the migrations) keep the old name, and the original MVP spec still uses it.
 
 ## Status
 - Built: chat page with a big speak button ("กดแล้วพูดเล่าเรื่อง", speech to text through `POST /api/transcribe`; the text is shown for checking and is never sent automatically), suggestion cards (police report for theft, lost ID card, online fraud), `POST /api/pipeline` (streams each step), visible step trace, checklist card with sources, next service, nearest offices with navigate link, add to calendar (Google Calendar link), send to LINE, read aloud, text size control (A-, A, A+), emergency panel (191, 1669), fallback menu of all six services.
@@ -49,7 +51,7 @@ Environment variables (names only; values go in `.env.local` and Vercel): `AI_PR
 
 - **App:** Next.js 16 (App Router, TypeScript), Tailwind CSS 4
 - **Data:** Supabase (Postgres, catalog tables; no vector search)
-- **Model:** Amazon Bedrock (Converse API) for Thai text and generation
+- **Model:** Amazon Bedrock (Converse API) for Thai text and generation; OpenAI speech to text (`GPT_VOICE_MODEL`) for the voice button
 - **Hosting:** Vercel
 
 ## Security
@@ -64,7 +66,7 @@ Environment variables (names only; values go in `.env.local` and Vercel): `AI_PR
 The app was built spec-first in Kiro. The exported Kiro sessions are in `Kiro Session.zip` (one zip per session).
 
 - **AI pipeline:** Kiro wrote the requirements, design and task list in `.kiro/specs/bangkok-flow-mvp/`, then carried out the tasks in order: the Supabase schema and catalog load, the five pipeline steps (`src/lib/pipeline/steps/`), the two Bedrock calls with zod-validated tool output, the `runPipeline` wiring and the streaming `/api/pipeline` route. Most tasks are a separate commit (see `git log`).
-- **Page:** the step trace, checklist card, office list, LINE share, read aloud, emergency panel and fallback menu came from the same task list. The chat redesign ("ที่เดียว", new palette, text size control, speak button) has its own spec in `.kiro/specs/chat-ui-redesign/`.
+- **Page:** the step trace, checklist card, office list, LINE share, read aloud, emergency panel and fallback menu came from the same task list. The chat redesign (the name ที่เดียว, new palette, text size control, speak button) has its own spec in `.kiro/specs/chat-ui-redesign/`.
 - **Rules Kiro followed:** the steering files in `.kiro/steering/` (architecture, project rules, security floor, inclusive design) and the skills in `.kiro/skills/` (`backend`, `ui`, `inclusive-design`, `verify-before-done`).
 
 ## Prepared before the event

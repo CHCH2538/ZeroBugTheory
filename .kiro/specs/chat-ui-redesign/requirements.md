@@ -2,14 +2,14 @@
 
 ## Introduction
 
-This spec redesigns the single page of Bangkok Flow from a form with a text box into a mobile-first chat, based on the team's reference screenshot (app name "ที่เดียว"). Only the front end changes. `POST /api/pipeline`, `POST /api/transcribe`, the pipeline steps and `src/lib/pipeline/schema.ts` stay as they are.
+This spec redesigns the single page of ที่เดียว (formerly Bangkok Flow) from a form with a text box into a mobile-first chat, based on the team's reference screenshot (app name "ที่เดียว"). Only the front end changes. `POST /api/pipeline`, `POST /api/transcribe`, the pipeline steps and `src/lib/pipeline/schema.ts` stay as they are.
 
 Every existing feature stays and moves into the chat: service selection and sorting questions (F2), the checklist card (F3), next service (F4), nearest offices with navigate (F5, F6), calendar (F7), send to LINE (F8), the emergency panel with 191 and 1669 (F9), unsupported and failure handling (F10), speech input (A1), read aloud (A2) and the visible AI step trace. The cut order from `project.md` still applies: F7 first, then F4, then A2, then D3. F2, F3, F8, F9 and the security and accessibility floors are never cut.
 
 ### Constraints and assumptions
 
 - **U1 Palette.** `design/DESIGN.md` and the `ui` rule fix the palette (light grey, near-black panels, orange accent). The user explicitly asked for the reference look (cream background, dark teal-green primary, beige borders). Resolution: the user's request wins. The new colours are added as tokens in `design/tokens.css`, every new pairing is added to `.kiro/skills/inclusive-design/scripts/contrast.mjs` and passes, and `design/DESIGN.md` is updated to match. Components still use tokens only. Typefaces, spacing, radius and motion tokens stay.
-- **U2 Name.** The page shows the name "ที่เดียว". The README keeps the project name Bangkok Flow and mentions the new display name.
+- **U2 Name.** The project and the page are both named "ที่เดียว" (formerly Bangkok Flow). Folder, file and table names that contain `bangkok-flow` keep their old names.
 - **U3 Suggestion cards.** The reference shows three suggestion cards. They map to the existing Service_Ids `police_report_theft`, `id_card_lost` and `online_fraud` (the D1 to D4 services) and call the real pipeline. The six-button Fallback_Menu from the MVP spec stays for failures and timeouts.
 - **U4 No mocked output.** Every assistant message comes from the real stream of `/api/pipeline`. No reply, step record or plan is written in the front end.
 - **U5 Placeholder.** The reference composer shows only a placeholder. A visible label is added, because a placeholder is not a label (WCAG 3.3.2).

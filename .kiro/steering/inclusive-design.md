@@ -4,7 +4,7 @@ inclusion: always
 
 # Inclusive design in every task
 
-Bangkok Flow is for every resident. Older people are the main users, not an edge case. It also serves screen reader and keyboard users, people with low vision, colour blindness, tremor or a cognitive disability, Deaf and speech-impaired people, caregivers acting for a parent, people for whom Thai is a second language, and anyone on a phone in the sun with one hand. One page works for all of them. There is no separate accessible version.
+ที่เดียว is for every resident. Older people are the main users, not an edge case. It also serves screen reader and keyboard users, people with low vision, colour blindness, tremor or a cognitive disability, Deaf and speech-impaired people, caregivers acting for a parent, people for whom Thai is a second language, and anyone on a phone in the sun with one hand. One page works for all of them. There is no separate accessible version.
 
 Every task can be done at least two ways: type or speak, read or listen, call or write, do it yourself or send it to family on LINE.
 

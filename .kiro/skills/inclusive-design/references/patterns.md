@@ -1,4 +1,4 @@
-# Patterns for Bangkok Flow
+# Patterns for ที่เดียว
 
 Concrete markup and behaviour for each part of the chat page. React 19, Next.js 16, the tokens in `design/tokens.css`. Native HTML first: a native element beats ARIA, and no ARIA beats wrong ARIA. Thai strings below are examples of tone and length; write the real copy with the `ui` skill.
 
@@ -7,7 +7,7 @@ Concrete markup and behaviour for each part of the chat page. React 19, Next.js 
 ```tsx
 // layout.tsx: <html lang="th"> is already set. Keep it.
 export const metadata: Metadata = {
-  title: "Bangkok Flow: บอกเรื่องที่เกิดขึ้น แล้วรู้ว่าต้องไปที่ไหน เตรียมอะไร", // unique, says what it does (SC 2.4.2)
+  title: "ที่เดียว: บอกเรื่องที่เกิดขึ้น แล้วรู้ว่าต้องไปที่ไหน เตรียมอะไร", // unique, says what it does (SC 2.4.2)
 };
 // Never export a viewport with maximumScale or userScalable: false. People zoom (SC 1.4.4).
 ```
