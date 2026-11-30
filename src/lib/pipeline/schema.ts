@@ -37,7 +37,8 @@ export const pipelineInputSchema = z.object({
     )
     .min(1)
     .max(10)
-    .refine((m) => m[0].role === "user" && m[m.length - 1].role === "user", "first and last message must be from the user"),
+    // zod 4 still runs refine after .min(1) fails, so an empty list must not throw here.
+    .refine((m) => m[0]?.role === "user" && m.at(-1)?.role === "user", "first and last message must be from the user"),
   // Set by the fallback menu (F10): skips Understand and goes straight to Retrieve.
   serviceId: serviceIdSchema.optional(),
 });
